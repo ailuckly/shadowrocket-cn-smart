@@ -1,5 +1,5 @@
-# Shadowrocket CN Smart v2.0.0 | 2026-11-23 | 国内直连域名 DOMAIN-SET（已清洗境外脏数据与海外 PT）
-# 自动生成，请勿手工修改。共 5613 条。
+# Shadowrocket CN Smart v2.0.0 | 2026-11-30 | 国内直连域名 DOMAIN-SET（已清洗境外脏数据与海外 PT）
+# 自动生成，请勿手工修改。共 5617 条。
 .00cdn.com
 .0123456789.com
 .0379home.com
@@ -1116,6 +1116,7 @@
 .chujingapp.com
 .chunbo.com
 .chunboimg.com
+.chunithm.wahlap.com
 .chunyu.mobi
 .chunyuyisheng.com
 .chushi.cool
@@ -3381,6 +3382,7 @@
 .mai.tn
 .maiche.com
 .mail4399.com
+.maimai.wahlap.com
 .maimemo.com
 .maimemostatus.com
 .maindown4399.com
@@ -4549,6 +4551,7 @@
 .tfzq.com
 .tgbus.com
 .tggfl.com
+.tgk-wcaime.wahlap.com
 .tgovcloud.com
 .tgpro.top
 .tgprocs.net
@@ -4873,6 +4876,7 @@
 .vxhcm.com
 .vxo7tu.com
 .vzuu.com
+.wahlap.net
 .waifushangcheng.com
 .wallstcn.com
 .wallstreetcn.com

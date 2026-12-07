@@ -1,5 +1,5 @@
-# Shadowrocket CN Smart v2.0.0 | 2026-11-23 | 境外域名 DOMAIN-SET（含清洗后的 Apple/Microsoft 全球域名）
-# 自动生成，请勿手工修改。共 26585 条。
+# Shadowrocket CN Smart v2.0.0 | 2026-11-30 | 境外域名 DOMAIN-SET（含清洗后的 Apple/Microsoft 全球域名）
+# 自动生成，请勿手工修改。共 26608 条。
 .000webhost.com
 .01.org
 .02weqj32.com
@@ -1070,6 +1070,7 @@
 .ai91porn.cc
 .aiaa.org
 .aiasahi.jp
+.aicu.cc
 .aidc.com.tw
 .aihub.top
 .aimei133.com
@@ -4832,6 +4833,7 @@
 .cabletvdirectv.com
 .cachefly.com
 .cachefly.net
+.cachix.org
 .cacnw.com
 .cactusvpn.com
 .cad-mep.com
@@ -6285,6 +6287,7 @@
 .dandanplay.net
 .dandanzan.cc
 .danke4china.net
+.danmakus.com
 .danmarkbeatsbydrdre.com
 .danskpornofilm.com
 .dansmovies.com
@@ -8671,10 +8674,12 @@
 .fastlane.ci
 .fastlane.tools
 .fastly-edge.com
+.fastly-insights.com
 .fastly-terrarium.com
 .fastly.com
 .fastly.io
 .fastly.net
+.fastlydns.net
 .fastlylabs.com
 .fastlylb.net
 .fastpic.ru
@@ -8737,6 +8742,7 @@
 .fc2ppv.tv
 .fcacebook.com
 .fcaebook.com
+.fce.gg
 .fcebook.com
 .fcebookk.com
 .fcfacebook.com
@@ -9838,6 +9844,7 @@
 .gemfire.net
 .gemfury.com
 .gemini.com
+.gemma.ai
 .gen.lib.rus.ec
 .genbank.ru
 .gencraft.com
@@ -14947,12 +14954,14 @@
 .megacamz.com
 .megaeth.com
 .megafilmporno.com
+.megafon.cloud
 .megafon.com
 .megafon.ru
 .megafonpro.ru
 .megalodon.jp
 .megamon.co.kr
 .megapay.nz
+.megapbx.ru
 .megaphone.fm
 .megapornfreehd.com
 .megaporno.com.br
@@ -14960,6 +14969,7 @@
 .megaproxy.com
 .megas4.com
 .megasrv.de
+.megatech-it.ru
 .megatitsminka.com
 .megogo.net
 .megurineluka.com
@@ -15053,6 +15063,7 @@
 .mgo.com
 .mgoon.com
 .mgstage.com
+.mgts.ru
 .mh4u.org
 .mhcb.ru
 .mhcbr.ru
@@ -15624,6 +15635,7 @@
 .mobile01.com
 .mobilefacebook.com
 .mobileicq.com
+.mobileid.ru
 .mobileinternational.com
 .mobilemarketo.com
 .mobileme.dk
@@ -16019,6 +16031,7 @@
 .mullvad.net
 .mult34.com
 .multicurrencycashpassport.com
+.multifon.ru
 .multiply.com
 .multiplydiversity.com
 .multporn.net
@@ -17249,6 +17262,7 @@
 .o3o.ca
 .o3t.ru
 .o3team.ru
+.o7.com
 .oaistatic.com
 .oaistatsig.com
 .oaiusercontent.com
@@ -17454,6 +17468,7 @@
 .onion.ly
 .onionshare.org
 .onkakao.net
+.onlime.ru
 .online-deals.net
 .online-instagram.com
 .online.recoveryversion.org
@@ -19770,6 +19785,7 @@
 .roshy.tv
 .rossiyasegodnya.com
 .rostaxi.org
+.rostelecom-rb.ru
 .rostelecom.ru
 .rou.video
 .roudao6.buzz
@@ -20965,6 +20981,7 @@
 .snjulebu.com
 .snk-corp.co.jp
 .snk-corp.info
+.snkesports.com
 .snkplaymore.info
 .snmc.io
 .snow.me
@@ -21191,6 +21208,7 @@
 .soyjak.st
 .sp.cool
 .spacebattles.com
+.spacedesk.net
 .spaceexplored.com
 .spaceforce.mil
 .spacely.com.au
@@ -21219,6 +21237,7 @@
 .spb.com
 .spbexchange.ru
 .spcc-sp.com
+.spd-mgts.ru
 .speakerdeck.com
 .spearhead.kr
 .spectraltube.com
@@ -23913,6 +23932,7 @@
 .viu.tv
 .vivaldi.com
 .vivaxnxx.com
+.vivox.com
 .vivthomas.com
 .vixen.com
 .vixengroup.com
@@ -25274,6 +25294,7 @@
 .xn--d1abkf4ap.fun
 .xn--d1acpjx3f.xn--p1ai
 .xn--d4ty0ojsqzfd.com
+.xn--e1aapchhekkk.xn--p1ai
 .xn--e1adjldbbpv.xn--90ais
 .xn--e1aigb.xn--p1ai
 .xn--fiq80y.hk
@@ -26495,6 +26516,7 @@ adobeereg.com
 agb9r0ad.qllfkl.com
 angle.com.tw
 api-p.videomarket.jp
+aurora-customization-usw2.lithium.com
 bbs.boingboing.net
 beck-online.beck.de
 blizzard.nefficient.co.kr
@@ -26505,6 +26527,7 @@ cbsservice.aws.syncbak.com
 cdn-spotify-experiments.conductrics.com
 cdn.js7k.com
 cisco.evergage.com
+courses.myecnu.org
 crl.versign.net
 databank.worldbank.org
 datarouter.apps.netherrealm.com
