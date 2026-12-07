@@ -1,36 +1,36 @@
 {
   "version": "2.0.0",
-  "date": "2026-11-30",
+  "date": "2026-12-07",
   "project_repo": "ailuckly/shadowrocket-cn-smart",
   "project_branch": "main",
   "repository": "https://github.com/MetaCubeX/meta-rules-dat",
   "upstream_branch": "meta",
-  "revision": "013293aee016d9d2e9d4999cffbae91445dd38f3",
+  "revision": "a4ac10c69c02e092ed212130f26689296a1df718",
   "license": "GPL-3.0",
   "files": [
     {
       "name": "geolocation-!cn",
       "path": "geo/geosite/geolocation-!cn.list",
       "policy": "PROXY",
-      "sha256": "f87d76ef68c1c212996d51ff3043fc7086b9e3ab86cc983a5e2a26752df863a1"
+      "sha256": "5e66873adb828669560bfad6f22904ace6facb1abf9b197c4b7ede0b7e186300"
     },
     {
       "name": "apple",
       "path": "geo/geosite/apple.list",
       "policy": "PROXY",
-      "sha256": "1dbf7c871045d76e599a120586effafd79cea62a2df58fb2a60c402f0fe25c52"
+      "sha256": "e5edc6a627f897577f3c59468597d91f253884dcb1e674f12d6493ef739ebe64"
     },
     {
       "name": "microsoft",
       "path": "geo/geosite/microsoft.list",
       "policy": "PROXY",
-      "sha256": "0282a823f8f887bee2fc9dd4afa0dbb8efc9b9fc4817048aad1941dfca6fdd62"
+      "sha256": "b5617337f9ccb9b345fbac42d938ca928a5442d32ef58a08876982e536b7ceb1"
     },
     {
       "name": "geolocation-cn",
       "path": "geo/geosite/geolocation-cn.list",
       "policy": "DIRECT",
-      "sha256": "304ab072efb51e24f283d9834afda6a715da7ccf60ebfa6c05fd7b0536063041"
+      "sha256": "13052d4d1c41981d539654a0c9e7ac6b48e78a0dc86eb4f7155492f10daf14a6"
     },
     {
       "name": "cn-lite",
