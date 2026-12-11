@@ -82,6 +82,17 @@ def authoritative_direct_suffixes(lines: list[str]) -> set[str]:
     return suffixes
 
 
+def _may_match_domain_request(line: str) -> bool:
+    """Whether a non DOMAIN/DOMAIN-SUFFIX rule line could decide a domain request."""
+    stripped = line.strip()
+    if not stripped or stripped.startswith("#"):
+        return False
+    parts = stripped.split(",")
+    if parts[0] in {"IP-CIDR", "IP-CIDR6", "IP-ASN"} and parts[-1] == "no-resolve":
+        return False
+    return True
+
+
 def collapse_duplicate_targets(
     lines: list[str],
     authoritative_suffixes=frozenset(),
@@ -97,9 +108,13 @@ def collapse_duplicate_targets(
     """
     kept = []
     exacts = {}
+    exact_pos = {}
     suffixes = {}
     conflicts = []
     seen = 0
+    # Index in `kept` of the last rule this pass cannot see into that may still
+    # match a domain request (keyword, DOMAIN-SET/RULE-SET, GEOIP, logic rules...).
+    last_opaque = -1
 
     def unreachable(name: str, policy: str, rule: str, kind: str) -> bool:
         if kind == "DOMAIN" and name in exacts:
@@ -120,17 +135,21 @@ def collapse_duplicate_targets(
 
     for line in lines:
         if not line.startswith(("DOMAIN,", "DOMAIN-SUFFIX,")):
+            if _may_match_domain_request(line):
+                last_opaque = len(kept)
             kept.append(line)
             continue
         kind, name, policy = line.split(",")
         if kind == "DOMAIN-SUFFIX":
             if unreachable(name, policy, line, kind):
                 continue
-            if exacts.get(name) == policy:
-                kept[:] = [
-                    None if item == f"DOMAIN,{name},{policy}" else item for item in kept
-                ]
+            # The suffix makes an earlier same-policy exact rule redundant only if
+            # nothing in between could have claimed that name first; otherwise
+            # dropping the exact rule would move its match below that rule.
+            if exacts.get(name) == policy and exact_pos[name] > last_opaque:
+                kept[exact_pos[name]] = None
                 del exacts[name]
+                del exact_pos[name]
             seen += 1
             suffixes[name] = (seen, name, policy)
             kept.append(line)
@@ -138,6 +157,7 @@ def collapse_duplicate_targets(
         if unreachable(name, policy, line, kind):
             continue
         exacts[name] = policy
+        exact_pos[name] = len(kept)
         kept.append(line)
 
     if conflicts:
@@ -350,6 +370,73 @@ def apply_host_overlay(host_text: str, profile: dict | None) -> str:
     return "\n".join(lines)
 
 
+def _split_top_level(text: str) -> list[str]:
+    """Split on commas that are not inside parentheses (logical rules nest them)."""
+    parts, depth, buf = [], 0, []
+    for ch in text:
+        if ch == "(":
+            depth += 1
+        elif ch == ")":
+            depth -= 1
+        if ch == "," and depth == 0:
+            parts.append("".join(buf))
+            buf = []
+        else:
+            buf.append(ch)
+    parts.append("".join(buf))
+    return parts
+
+
+def rewrite_rule_policies(rule_lines: list[str], rewrite: dict[str, str]) -> list[str]:
+    """Point each rule's policy field at another policy (e.g. PROXY -> a fallback group)."""
+    if not rewrite:
+        return rule_lines
+    out = []
+    for line in rule_lines:
+        stripped = line.strip()
+        if not stripped or stripped.startswith("#"):
+            out.append(line)
+            continue
+        parts = _split_top_level(stripped)
+        idx = 1 if parts[0] == "FINAL" else 2
+        if len(parts) > idx and parts[idx] in rewrite:
+            parts[idx] = rewrite[parts[idx]]
+            line = ",".join(parts)
+        out.append(line)
+    return out
+
+
+def apply_proxy_group_overlay(proxy_groups_text: str, profile: dict | None) -> str:
+    """Rewrite PROXY members of the shared groups and prepend private groups.
+
+    Private groups are inserted untouched, so they may still list PROXY
+    (the home-screen node) as a manual escape hatch.
+    """
+    if not profile:
+        return proxy_groups_text.rstrip()
+    rewrite = profile.get("policy_rewrite", {})
+    prepend = profile.get("proxy_groups_prepend", [])
+    lines = proxy_groups_text.rstrip().splitlines()
+    out: list[str] = []
+    for line in lines:
+        if rewrite and " = " in line and not line.lstrip().startswith("#"):
+            name, rhs = line.split(" = ", 1)
+            tokens = rhs.split(",")
+            for i, tok in enumerate(tokens):
+                if tok in rewrite:
+                    tokens[i] = rewrite[tok]
+                elif tok.startswith("policy-select-name="):
+                    val = tok.split("=", 1)[1]
+                    if val in rewrite:
+                        tokens[i] = f"policy-select-name={rewrite[val]}"
+            line = f"{name} = {','.join(tokens)}"
+        out.append(line)
+        if line.strip() == "[Proxy Group]" and prepend:
+            out.append("# 本机私有策略组（Overlay 追加，优先于共享策略组）。")
+            out.extend(prepend)
+    return "\n".join(out)
+
+
 def render_config(
     *,
     manifest: dict,
@@ -472,10 +559,31 @@ def render_config(
     else:
         raise ValueError(f"Unknown mode: {mode}")
 
+    policy_rewrite = (profile or {}).get("policy_rewrite", {})
+    if policy_rewrite:
+        defined = {
+            l.split(" = ", 1)[0].strip()
+            for l in (profile or {}).get("proxy_groups_prepend", [])
+            if " = " in l
+        }
+        missing = set(policy_rewrite.values()) - defined
+        if not with_groups or missing:
+            raise ValueError(
+                "policy_rewrite targets must be groups defined in proxy_groups_prepend "
+                f"and need with_groups=true; undefined: {sorted(missing)}"
+            )
+        rule_lines = rewrite_rule_policies(rule_lines, policy_rewrite)
+        header.insert(
+            2,
+            "# 本机 Overlay 策略重定向："
+            + "，".join(f"{k} → {v}" for k, v in policy_rewrite.items())
+            + "。",
+        )
+
     parts = ["\n".join(header), general_block]
     if with_groups:
         assert proxy_groups_text is not None
-        parts.append(proxy_groups_text.rstrip())
+        parts.append(apply_proxy_group_overlay(proxy_groups_text, profile))
     parts.append("[Rule]\n" + "\n".join(rule_lines).rstrip())
     parts.append(host_block)
     return "\n\n".join(parts) + "\n"
@@ -575,12 +683,29 @@ def render_profile(profile_path: Path) -> dict[Path, str]:
     return outputs
 
 
+def display_path(path: Path) -> str:
+    """Repo-relative when inside the repo; overlays may live elsewhere."""
+    try:
+        return str(path.relative_to(ROOT))
+    except ValueError:
+        return str(path)
+
+
+def stale_outputs(outputs: dict[Path, str]) -> list[str]:
+    """Paths whose on-disk bytes differ from the rendered content (or are missing)."""
+    return [
+        display_path(path)
+        for path, content in outputs.items()
+        if not path.exists() or path.read_bytes() != content.encode("utf-8")
+    ]
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
         "--check",
         action="store_true",
-        help="Verify generated rules/ and dist/ files without writing",
+        help="Verify generated files without writing (rules/ and dist/, or the --profile overlays)",
     )
     parser.add_argument(
         "--profile",
@@ -591,23 +716,30 @@ def main():
 
     if args.profile:
         outputs = render_profile(args.profile)
+        if args.check:
+            # Read-only: compare, never write.
+            stale = stale_outputs(outputs)
+            if stale:
+                raise SystemExit(
+                    "Overlay configs are missing or stale (run python3 scripts/build.py "
+                    f"--profile {args.profile}):\n  " + "\n  ".join(stale)
+                )
+            print(f"Checked {len(outputs)} overlay files: OK")
+            return
         for path, content in outputs.items():
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_bytes(content.encode("utf-8"))
-            print(f"Built overlay {path.relative_to(ROOT)}: {len(content.encode('utf-8')):,} bytes")
+            print(f"Built overlay {display_path(path)}: {len(content.encode('utf-8')):,} bytes")
         return
 
     outputs = render_all()
     if args.check:
-        stale = []
-        for path, content in outputs.items():
-            if not path.exists() or path.read_bytes() != content.encode("utf-8"):
-                stale.append(str(path.relative_to(ROOT)))
-        # Ensure no stray generated .conf files in dist/
-        expected_dist = {p for p in outputs if p.parent == DIST_DIR}
-        actual_dist = set(DIST_DIR.glob("*.conf"))
-        for extra in sorted(actual_dist - expected_dist):
-            stale.append(f"unexpected:{extra.relative_to(ROOT)}")
+        stale = stale_outputs(outputs)
+        # Ensure no stray generated files that a build would delete.
+        expected_paths = set(outputs)
+        for folder, pattern in [(DIST_DIR, "*.conf"), (RULES_DIR / "services", "*.list")]:
+            for extra in sorted(set(folder.glob(pattern)) - expected_paths):
+                stale.append(f"unexpected:{display_path(extra)}")
         if stale:
             raise SystemExit(
                 "Generated artifacts are missing or stale (run python3 scripts/build.py):\n  "
