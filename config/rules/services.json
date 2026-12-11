@@ -320,7 +320,7 @@
   {
     "slug": "bilibili",
     "policy": "哔哩哔哩",
-    "comment": "哔哩哔哩国内版（默认直连，看港澳台番剧可切港/台；海外版 bilibili.tv/biliintl.com 走 PROXY）",
+    "comment": "哔哩哔哩国内版（默认直连，看港澳台番剧可切港/台；海外版见 bilibili-intl）",
     "rules": [
       "DOMAIN-SUFFIX,bilibili.com",
       "DOMAIN-SUFFIX,biliapi.com",
@@ -331,6 +331,15 @@
       "DOMAIN-SUFFIX,b23.tv",
       "DOMAIN-SUFFIX,acg.tv",
       "DOMAIN-SUFFIX,acgvideo.com"
+    ]
+  },
+  {
+    "slug": "bilibili-intl",
+    "policy": "PROXY",
+    "comment": "哔哩哔哩海外版（bilibili.tv / biliintl.com），即使解析到国内 IP 也走 PROXY",
+    "rules": [
+      "DOMAIN-SUFFIX,bilibili.tv",
+      "DOMAIN-SUFFIX,biliintl.com"
     ]
   }
 ]

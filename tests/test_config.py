@@ -75,18 +75,52 @@ def expand_rules_locally(rule_lines: list[str], repo: str, branch: str):
     return expanded
 
 
-def route_domain(expanded_rules: list[list[str]], domain: str) -> str:
+GEO_CN = "CN"
+GEO_NON_CN = "NON_CN"
+# Rules that only decide by where the domain resolves, not by naming it.
+IP_JUDGEMENT_HITS = {"GEOIP,CN", "FINAL"}
+
+
+def route_domain_hit(
+    expanded_rules: list[list[str]], domain: str, geo: str = GEO_NON_CN
+) -> tuple[str, str]:
+    """Return (policy, matched rule) for a domain request, as Shadowrocket evaluates it.
+
+    `geo` is the simulated resolution result: GEO_CN means the domain resolves to a
+    mainland China IP, so `GEOIP,CN` matches; GEO_NON_CN means it does not.
+    IP rules marked no-resolve never match a domain request. An IP rule without
+    no-resolve would force a lookup the simulator cannot model, so it fails loudly.
+    """
+    if geo not in {GEO_CN, GEO_NON_CN}:
+        raise ValueError(f"Unknown geo: {geo}")
     for rule in expanded_rules:
         kind = rule[0]
         if kind == "FINAL":
-            return rule[1]
+            return rule[1], "FINAL"
         if kind == "DOMAIN" and domain == rule[1]:
-            return rule[2]
+            return rule[2], f"DOMAIN,{rule[1]}"
         if kind == "DOMAIN-SUFFIX" and (
             domain == rule[1] or domain.endswith("." + rule[1])
         ):
-            return rule[2]
+            return rule[2], f"DOMAIN-SUFFIX,{rule[1]}"
+        if kind == "DOMAIN-KEYWORD" and rule[1] in domain:
+            return rule[2], f"DOMAIN-KEYWORD,{rule[1]}"
+        if kind == "GEOIP":
+            if rule[1] == "CN" and geo == GEO_CN:
+                return rule[2], "GEOIP,CN"
+            continue
+        if kind in {"IP-CIDR", "IP-CIDR6", "IP-ASN"}:
+            if rule[-1] == "no-resolve":
+                continue
+            raise AssertionError(f"Simulator cannot resolve for {rule}")
     raise AssertionError(f"No final policy for {domain}")
+
+
+def route_domain(
+    expanded_rules: list[list[str]], domain: str, geo: str = GEO_NON_CN
+) -> str:
+    """Policy only. The default geo keeps older assertions meaning "resolves abroad"."""
+    return route_domain_hit(expanded_rules, domain, geo)[0]
 
 
 def route_ip(expanded_rules: list[list[str]], ip_str: str) -> str:
@@ -281,6 +315,9 @@ class ConfigV2Tests(unittest.TestCase):
                 self.assertEqual(route_domain(goff, d), route_domain(gon, d))
 
     def test_lite_routing_accuracy(self):
+        # Assumes each domain resolves abroad (route_domain's default geo). Whether
+        # a domain holds when it resolves to a China IP is checked in
+        # GeoipAwareRoutingTests, which also asserts which rule matched.
         off = self.expanded["Shadowrocket-CN-Smart-Offline.conf"]
         must_proxy = """
         chatgpt.com claude.ai gemini.google.com www.google.com www.google.cn
@@ -472,6 +509,96 @@ class ConfigV2Tests(unittest.TestCase):
                 self.assertEqual(route_ip(expanded, "203.0.113.10"), "DIRECT")
                 hosts = dict(l.split(" = ", 1) for l in secs["[Host]"])
                 self.assertEqual(hosts["intranet.example"], "192.168.50.10")
+
+
+EDITIONS = [
+    "Shadowrocket-CN-Smart-Offline.conf",
+    "Shadowrocket-CN-Smart-Group-Offline.conf",
+    "Shadowrocket-CN-Smart-Online.conf",
+    "Shadowrocket-CN-Smart-Group-Online.conf",
+]
+
+# Overseas services that must leave through the proxy even when DNS hands back a
+# China IP, so each needs a rule that names it. Only domains whose intent is
+# documented belong here (services.json: "海外版 bilibili.tv/biliintl.com 走 PROXY").
+MUST_PROXY_BY_NAME = ["bilibili.tv", "www.bilibili.tv", "biliintl.com", "api.biliintl.com"]
+
+# Pulled out of the direct table on purpose and left to the resolved IP:
+# direct when they resolve to China, proxied otherwise. Not to be forced to PROXY.
+IP_JUDGED = ["m-team.cc", "hdbits.org", "worldbank.org", "imf.org", "weather.com"]
+
+
+class GeoipAwareRoutingTests(unittest.TestCase):
+    """Routing under both resolution results, checking the exit and the rule that decided it."""
+
+    @classmethod
+    def setUpClass(cls):
+        manifest = json.loads((ROOT / "config/sources.json").read_text(encoding="utf-8"))
+        outputs = build.render_all()
+        cls.expanded = {
+            name: expand_rules_locally(
+                parse_conf(outputs[ROOT / "dist" / name])["[Rule]"],
+                manifest["project_repo"],
+                manifest["project_branch"],
+            )
+            for name in EDITIONS
+        }
+
+    def test_simulator_tells_geoip_apart_from_named_rules(self):
+        for name, rules in self.expanded.items():
+            with self.subTest(edition=name):
+                self.assertEqual(
+                    route_domain_hit(rules, "unlisted.example", GEO_CN),
+                    ("DIRECT", "GEOIP,CN"),
+                )
+                self.assertEqual(
+                    route_domain_hit(rules, "unlisted.example", GEO_NON_CN),
+                    ("PROXY", "FINAL"),
+                )
+                # A named rule decides before GEOIP is ever consulted.
+                for geo in (GEO_CN, GEO_NON_CN):
+                    policy, hit = route_domain_hit(rules, "www.google.com", geo)
+                    self.assertNotEqual(policy, "DIRECT")
+                    self.assertNotIn(hit, IP_JUDGEMENT_HITS)
+                    policy, hit = route_domain_hit(rules, "www.baidu.com", geo)
+                    self.assertEqual(policy, "DIRECT")
+                    self.assertNotIn(hit, IP_JUDGEMENT_HITS)
+
+    def test_named_core_services_ignore_resolution(self):
+        named = """
+        chatgpt.com claude.ai gemini.google.com github.com www.youtube.com
+        www.netflix.com api.telegram.org www.baidu.com www.taobao.com weixin.qq.com
+        www.bilibili.com iosapps.itunes.apple.com portal.azure.cn dns.alidns.com
+        """.split()
+        for name, rules in self.expanded.items():
+            for d in named:
+                with self.subTest(edition=name, domain=d):
+                    cn = route_domain_hit(rules, d, GEO_CN)
+                    abroad = route_domain_hit(rules, d, GEO_NON_CN)
+                    self.assertEqual(cn, abroad)
+                    self.assertNotIn(cn[1], IP_JUDGEMENT_HITS)
+
+    def test_ip_judged_domains_follow_resolution(self):
+        for name, rules in self.expanded.items():
+            for d in IP_JUDGED:
+                with self.subTest(edition=name, domain=d):
+                    self.assertEqual(
+                        route_domain_hit(rules, d, GEO_CN), ("DIRECT", "GEOIP,CN")
+                    )
+                    self.assertEqual(
+                        route_domain_hit(rules, d, GEO_NON_CN), ("PROXY", "FINAL")
+                    )
+
+    def test_overseas_services_proxy_even_on_china_ip(self):
+        """Acceptance: a China IP must not send these overseas services direct."""
+        for name, rules in self.expanded.items():
+            for d in MUST_PROXY_BY_NAME:
+                with self.subTest(edition=name, domain=d):
+                    policy, hit = route_domain_hit(rules, d, GEO_CN)
+                    self.assertNotIn(
+                        hit, IP_JUDGEMENT_HITS, f"{d} decided by {hit}, not a named rule"
+                    )
+                    self.assertNotEqual(policy, "DIRECT")
 
 
 if __name__ == "__main__":

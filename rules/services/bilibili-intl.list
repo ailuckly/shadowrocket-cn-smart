@@ -1,0 +1,4 @@
+# Shadowrocket CN Smart v2.0.0 | 2026-11-30 | PROXY: 哔哩哔哩海外版（bilibili.tv / biliintl.com），即使解析到国内 IP 也走 PROXY
+# 自动生成，请勿手工修改。共 2 条。
+DOMAIN-SUFFIX,bilibili.tv
+DOMAIN-SUFFIX,biliintl.com
