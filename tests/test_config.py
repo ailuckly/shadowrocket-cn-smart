@@ -210,6 +210,8 @@ class ConfigV2Tests(unittest.TestCase):
                 skip = general["skip-proxy"].split(",")
                 self.assertIn("100.64.0.0/10", skip)
                 self.assertIn("captive.apple.com", skip)
+                # Tailscale / CGNAT 组网段不能被排除出隧道，否则会被路由到物理网关
+                self.assertNotIn("100.64.0.0/10", general["tun-excluded-routes"].split(","))
 
                 expanded = self.expanded[name]
                 self.assertEqual(expanded[-2], ["GEOIP", "CN", "DIRECT"])
