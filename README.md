@@ -31,15 +31,15 @@
 - **精细分流**：中国区 iCloud、App Store 下载、Apple Pay、地图、世纪互联与 Azure 中国、Windows 更新、Steam 下载直连；全球 Apple、Microsoft、Google 与 AI 服务走代理。
 - **DNS 防泄露**：境外域名默认经代理 DoH 解析，国内域名使用国内 DoH；劫持 53 端口，代理流量禁用 QUIC。例外：节点域名引导解析与国内 DoH 的备用使用明文 `223.5.5.5` / `119.29.29.29`，`.local` 等本地域名交给系统 DNS。默认仅 IPv4（`ipv6 = false`）。
 - **数据清洗**：剔除上游混入国内列表的查 IP 站、海外版应用与 PT 站；规则冲突在构建时直接报错。
-- **两种形态**：离线版单文件内置全部规则；在线版内联不到 200 条，大表通过 `DOMAIN-SET` 加载，内存占用更低。
+- **两种形态**：离线版单文件内置全部规则；在线版只内联常用境外与国内服务的关键域名（几百条），大表通过 `DOMAIN-SET` 加载，内存占用更低。远程规则表没下载到时，这些服务仍按名分流。
 - **可验证**：四个版本由同一套源文件构建；离线版与在线版（同为极简或同为策略组）由回归测试逐一比对，分流结果一致。极简版与策略组版的服务覆盖范围不同，个别服务域名在两者中可能命中不同规则。
 
 ## 版本
 
 | 版本 | 体积 | 说明 | 链接 |
 | --- | --- | --- | --- |
-| **在线版** · 推荐 | 10 KB | 内存占用最低，规则随仓库更新 | [Online](https://raw.githubusercontent.com/ailuckly/shadowrocket-cn-smart/main/dist/Shadowrocket-CN-Smart-Online.conf) |
-| 在线策略组版 | 16 KB | 另含 26 个策略组，可为 AI、流媒体等单独选节点 | [Group-Online](https://raw.githubusercontent.com/ailuckly/shadowrocket-cn-smart/main/dist/Shadowrocket-CN-Smart-Group-Online.conf) |
+| **在线版** · 推荐 | 18 KB | 内存占用最低，规则随仓库更新 | [Online](https://raw.githubusercontent.com/ailuckly/shadowrocket-cn-smart/main/dist/Shadowrocket-CN-Smart-Online.conf) |
+| 在线策略组版 | 28 KB | 另含 26 个策略组，可为 AI、流媒体等单独选节点 | [Group-Online](https://raw.githubusercontent.com/ailuckly/shadowrocket-cn-smart/main/dist/Shadowrocket-CN-Smart-Group-Online.conf) |
 | 离线版 | 1.15 MB | 规则全部内置，无远程依赖 | [Offline](https://raw.githubusercontent.com/ailuckly/shadowrocket-cn-smart/main/dist/Shadowrocket-CN-Smart-Offline.conf) |
 | 离线策略组版 | 1.15 MB | 离线 + 26 个策略组 | [Group-Offline](https://raw.githubusercontent.com/ailuckly/shadowrocket-cn-smart/main/dist/Shadowrocket-CN-Smart-Group-Offline.conf) |
 
@@ -140,8 +140,8 @@ scripts/    构建与上游同步脚本
 rules/      生成的 DOMAIN-SET 与服务 RULE-SET（在线版读取）
 dist/       生成的四个配置文件
 modules/    可选模块
-tests/      离线回归测试
-docs/       导入指南、模块说明、企业 VPN 指南
+tests/      离线回归测试（规则模拟；真机验收见 docs/acceptance.md）
+docs/       导入指南、模块说明、企业 VPN 指南、验收记录
 ```
 
 </details>

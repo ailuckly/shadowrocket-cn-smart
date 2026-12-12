@@ -31,15 +31,15 @@ Domestic direct · Overseas proxied · Overseas DNS encrypted
 - **Precise routing**: China-region iCloud, App Store downloads, Apple Pay, Maps, 21Vianet / Azure China, Windows Update and Steam downloads go direct; global Apple, Microsoft, Google and AI services go through the proxy.
 - **DNS leak protection**: overseas domains resolve through DoH sent via the proxy, domestic domains use domestic DoH; port 53 is hijacked and QUIC is blocked for proxied traffic. Exceptions: node hostname bootstrap and the domestic DoH fallback use plain `223.5.5.5` / `119.29.29.29`, and local names such as `.local` go to the system resolver. IPv4 only by default (`ipv6 = false`).
 - **Cleaned data**: IP-check sites, overseas app variants and private trackers wrongly listed as Chinese upstream are removed; rule conflicts fail the build.
-- **Two forms**: offline editions embed every rule in one file; online editions inline fewer than 200 rules and load large lists via `DOMAIN-SET` for a smaller memory footprint.
+- **Two forms**: offline editions embed every rule in one file; online editions inline only the key domains of common overseas and domestic services (a few hundred rules) and load large lists via `DOMAIN-SET` for a smaller memory footprint. If the remote lists fail to download, those services are still routed by name.
 - **Verifiable**: all four editions are built from the same sources; regression tests confirm each offline edition routes the same as its online counterpart (lite vs lite, group vs group). Lite and group editions cover services differently, so a few service domains can match different rules between them.
 
 ## Editions
 
 | Edition | Size | Notes |
 | --- | --- | --- |
-| [**Online**](https://raw.githubusercontent.com/ailuckly/shadowrocket-cn-smart/main/dist/Shadowrocket-CN-Smart-Online.conf) · recommended | 10 KB | Lowest memory, rules update with the repository |
-| [Group-Online](https://raw.githubusercontent.com/ailuckly/shadowrocket-cn-smart/main/dist/Shadowrocket-CN-Smart-Group-Online.conf) | 16 KB | Adds 26 policy groups for per-service node selection |
+| [**Online**](https://raw.githubusercontent.com/ailuckly/shadowrocket-cn-smart/main/dist/Shadowrocket-CN-Smart-Online.conf) · recommended | 18 KB | Lowest memory, rules update with the repository |
+| [Group-Online](https://raw.githubusercontent.com/ailuckly/shadowrocket-cn-smart/main/dist/Shadowrocket-CN-Smart-Group-Online.conf) | 28 KB | Adds 26 policy groups for per-service node selection |
 | [Offline](https://raw.githubusercontent.com/ailuckly/shadowrocket-cn-smart/main/dist/Shadowrocket-CN-Smart-Offline.conf) | 1.15 MB | All rules embedded, no remote dependencies |
 | [Group-Offline](https://raw.githubusercontent.com/ailuckly/shadowrocket-cn-smart/main/dist/Shadowrocket-CN-Smart-Group-Offline.conf) | 1.15 MB | Offline plus 26 policy groups |
 

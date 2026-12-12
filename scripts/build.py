@@ -232,8 +232,58 @@ def load_upstream_groups(manifest: dict, filters: dict) -> dict[str, list[str]]:
     return cleaned
 
 
+def name_router(lines: list[str]):
+    """First-match policy for a domain request, as far as name rules can decide it.
+
+    Returns None when no DOMAIN / DOMAIN-SUFFIX / DOMAIN-KEYWORD rule matches before
+    the first rule a name alone cannot settle (GEOIP, remote sets, logic rules...).
+    """
+    exact: dict[str, tuple[int, str]] = {}
+    suffixes: dict[str, tuple[int, str]] = {}
+    keywords: list[tuple[int, str, str]] = []
+    for i, line in enumerate(lines):
+        stripped = line.strip()
+        parts = stripped.split(",")
+        if parts[0] == "DOMAIN":
+            exact.setdefault(parts[1], (i, parts[2]))
+        elif parts[0] == "DOMAIN-SUFFIX":
+            suffixes.setdefault(parts[1], (i, parts[2]))
+        elif parts[0] == "DOMAIN-KEYWORD":
+            keywords.append((i, parts[1], parts[2]))
+        elif _may_match_domain_request(stripped):
+            break
+
+    def route(name: str) -> str | None:
+        hits = [h for h in (exact.get(name), _earliest_cover(name, suffixes)) if h]
+        for i, word, policy in keywords:
+            if word in name:
+                hits.append((i, policy))
+                break
+        return min(hits)[1] if hits else None
+
+    return route
+
+
+def pinned_name_rules(candidates: list[str], reference_lines: list[str]) -> list[str]:
+    """Name rules for key services, each pinned to the policy the offline edition gives it.
+
+    Online editions inline these so a remote list that fails to load never leaves a
+    known overseas service to GEOIP. DIRECT results are left out: GEOIP covers them.
+    """
+    route = name_router(reference_lines)
+    pinned = []
+    for line in candidates:
+        parts = line.strip().split(",")
+        if parts[0] not in {"DOMAIN", "DOMAIN-SUFFIX"}:
+            continue
+        policy = route(parts[1])
+        if policy and policy != "DIRECT":
+            pinned.append(f"{parts[0]},{parts[1]},{policy}")
+    return pinned
+
+
 def expand_service_rules(services: list[dict]) -> list[str]:
-    lines = ["# 3. 细分服务策略组（离线内置；位于第 2 段中国区直连例外之后）。"]
+    lines = ["# 3. 细分服务策略组（内置；位于第 2 段中国区直连例外之后）。"]
     for svc in services:
         lines.append(f"# {svc['comment']}")
         policy = svc["policy"]
@@ -549,7 +599,7 @@ def render_config(
         (
             "# 规则已全量离线内置；不含节点账号或私钥，默认无需安装证书。"
             if mode == "offline"
-            else "# 核心防泄露与直连例外已内联，大体积域名表由本仓库 Git 自动更新（DOMAIN-SET 低内存模式）。"
+            else "# 常用境外服务与直连例外已内联，远程规则表缺失时仍按名分流；大体积域名表由本仓库 Git 自动更新（DOMAIN-SET 低内存模式）。"
         ),
         f"# GPL-3.0-only | https://github.com/{repo}",
     ]
@@ -604,17 +654,33 @@ def render_config(
             curated=curated,
         )
     elif mode == "online":
+        # What the offline edition of the same form decides for a name.
+        reference = (
+            rule_lines
+            + (expand_service_rules(services) if with_groups else list(proxy_core_lines))
+            + upstream["PROXY"]
+            + list(direct_extra_lines)
+            + upstream["DIRECT"]
+        )
         if with_groups:
+            rule_lines.extend(expand_service_rules(services))
+            rule_lines.append("# 常用境外服务按名内联，与离线版同策略。")
+            rule_lines.extend(pinned_name_rules(list(proxy_core_lines), reference))
             rule_lines.append(
-                "# 3. GitHub 规则源引导（内联防自举死锁）与细分服务策略组（Git 托管 RULE-SET 自动更新）。"
+                "# 细分服务 RULE-SET（Git 托管自动更新）：补充两次发布之间新增的域名。"
             )
-            rule_lines.extend(BOOTSTRAP_PROXY_RULES)
             for svc in services:
                 rule_lines.append(
                     f"RULE-SET,{raw_base}/services/{svc['slug']}.list,{svc['policy']}"
                 )
         else:
             rule_lines.extend(proxy_core_lines)
+            rule_lines.append("# 各服务关键域名按名内联，与离线版同策略。")
+            rule_lines.extend(
+                pinned_name_rules(
+                    [entry for svc in services for entry in svc["rules"]], reference
+                )
+            )
         rule_lines.append("")
         rule_lines.append(
             "# 4. 境外域名 DOMAIN-SET（本仓库 Git 自动更新，Shadowrocket 原生哈希/Trie 索引，显著降低 iOS 内存）。"

@@ -211,8 +211,9 @@ class ConfigV2Tests(unittest.TestCase):
                 first_remote,
                 f"{name}: githubusercontent.com must appear before remote rulesets",
             )
-            # Online configs stay compact for low iOS memory footprint
-            self.assertLess(len(rules), 200, name)
+            # Online configs stay compact for low iOS memory footprint. Key services are
+            # inlined on purpose (a few hundred lines); the bulk tables stay remote.
+            self.assertLess(len(rules), 600, name)
 
     def test_security_and_structure_across_all_editions(self):
         for name, text in self.configs.items():
@@ -236,6 +237,11 @@ class ConfigV2Tests(unittest.TestCase):
                 self.assertEqual(general["udp-policy-not-supported-behaviour"], "REJECT")
                 self.assertEqual(general["block-quic"], "all-proxy")
                 self.assertEqual(general["proxy-dns-server"], "223.5.5.5,119.29.29.29")
+                # Names matched DIRECT resolve through domestic DNS only.
+                for ep in general["direct-dns-server"].split(","):
+                    self.assertRegex(
+                        ep, r"^(https://(dns\.alidns\.com|doh\.pub)/|223\.5\.5\.5$|119\.29\.29\.29$)"
+                    )
                 for key in ["dns-server", "fallback-dns-server"]:
                     for ep in general[key].split(","):
                         self.assertTrue(ep.startswith("https://"), ep)
@@ -630,6 +636,146 @@ class GeoipAwareRoutingTests(unittest.TestCase):
                         hit, IP_JUDGEMENT_HITS, f"{d} decided by {hit}, not a named rule"
                     )
                     self.assertNotEqual(policy, "DIRECT")
+
+
+
+# Acceptance tables: everyday services, not tied to any one kind of user.
+# Overseas entries must be decided by a rule that names them and never exit DIRECT,
+# whatever DNS returns and whether or not the remote lists loaded.
+ACCEPT_OVERSEAS = {
+    "AI": ["chatgpt.com", "api.openai.com", "claude.ai", "api.anthropic.com",
+           "gemini.google.com", "www.perplexity.ai"],
+    "Google": ["www.google.com", "mail.google.com", "drive.google.com",
+               "accounts.google.com", "fonts.googleapis.com", "www.gstatic.com"],
+    "视频": ["www.youtube.com", "i.ytimg.com", "rr1---sn-a.googlevideo.com",
+             "www.netflix.com", "www.twitch.tv"],
+    "社交通讯": ["twitter.com", "x.com", "pbs.twimg.com", "www.instagram.com",
+                 "web.whatsapp.com", "telegram.org", "t.me", "discord.com",
+                 "www.reddit.com", "www.linkedin.com"],
+    "开发": ["github.com", "api.github.com", "raw.githubusercontent.com",
+             "registry.npmjs.org", "pypi.org", "files.pythonhosted.org",
+             "registry-1.docker.io", "ghcr.io", "gitlab.com", "proxy.golang.org"],
+    "其他": ["en.wikipedia.org", "www.dropbox.com", "www.notion.so", "medium.com",
+             "duckduckgo.com", "archive.org"],
+}
+# Domestic entries must exit DIRECT by name. 哔哩哔哩 is a group that defaults to DIRECT.
+ACCEPT_DOMESTIC = [
+    "www.baidu.com", "www.taobao.com", "www.tmall.com", "www.alipay.com",
+    "weixin.qq.com", "www.jd.com", "www.bilibili.com", "www.douyin.com",
+    "www.zhihu.com", "www.weibo.com", "mirrors.aliyun.com", "www.feishu.cn",
+    "www.12306.cn", "www.icbc.com.cn",
+]
+DOMESTIC_GROUPS = {"哔哩哔哩"}
+ONLINE_TO_OFFLINE = {
+    "Shadowrocket-CN-Smart-Online.conf": "Shadowrocket-CN-Smart-Offline.conf",
+    "Shadowrocket-CN-Smart-Group-Online.conf": "Shadowrocket-CN-Smart-Group-Offline.conf",
+}
+
+
+class ServiceAcceptanceTests(unittest.TestCase):
+    """Everyday services route correctly, including when remote rule lists fail to load."""
+
+    @classmethod
+    def setUpClass(cls):
+        manifest = json.loads((ROOT / "config/sources.json").read_text(encoding="utf-8"))
+        outputs = build.render_all()
+        cls.scenarios = {}
+        for name in EDITIONS:
+            rules = parse_conf(outputs[ROOT / "dist" / name])["[Rule]"]
+            local = [l for l in rules if not l.startswith(("RULE-SET,", "DOMAIN-SET,"))]
+            for label, lines in (("normal", rules), ("remote-missing", local)):
+                cls.scenarios[(name, label)] = expand_rules_locally(
+                    lines, manifest["project_repo"], manifest["project_branch"]
+                )
+
+    def test_overseas_services_are_proxied_by_name(self):
+        for (name, label), rules in self.scenarios.items():
+            for category, domains in ACCEPT_OVERSEAS.items():
+                for domain in domains:
+                    for geo in (GEO_CN, GEO_NON_CN):
+                        with self.subTest(edition=name, scenario=label, category=category,
+                                          domain=domain, geo=geo):
+                            policy, hit = route_domain_hit(rules, domain, geo)
+                            self.assertNotIn(hit, IP_JUDGEMENT_HITS)
+                            self.assertNotEqual(policy, "DIRECT")
+
+    def test_domestic_services_are_direct_by_name(self):
+        for (name, label), rules in self.scenarios.items():
+            for domain in ACCEPT_DOMESTIC:
+                for geo in (GEO_CN, GEO_NON_CN):
+                    with self.subTest(edition=name, scenario=label, domain=domain, geo=geo):
+                        policy, hit = route_domain_hit(rules, domain, geo)
+                        self.assertNotIn(hit, IP_JUDGEMENT_HITS)
+                        self.assertIn(policy, {"DIRECT"} | DOMESTIC_GROUPS)
+
+    def test_online_without_remote_lists_matches_offline(self):
+        domains = [d for ds in ACCEPT_OVERSEAS.values() for d in ds] + ACCEPT_DOMESTIC
+        for online, offline in ONLINE_TO_OFFLINE.items():
+            for domain in domains:
+                with self.subTest(edition=online, domain=domain):
+                    self.assertEqual(
+                        route_domain(self.scenarios[(online, "remote-missing")], domain, GEO_CN),
+                        route_domain(self.scenarios[(offline, "normal")], domain, GEO_CN),
+                    )
+
+    def test_pinned_rules_follow_the_offline_policy(self):
+        reference = [
+            "DOMAIN-SUFFIX,cn.example,DIRECT",
+            "DOMAIN-SUFFIX,example,PROXY",
+            "DOMAIN-KEYWORD,tube,Video",
+            "GEOIP,CN,DIRECT",
+            "DOMAIN-SUFFIX,late.test,PROXY",
+        ]
+        self.assertEqual(
+            build.pinned_name_rules(
+                ["DOMAIN-SUFFIX,a.example", "DOMAIN,cn.example", "DOMAIN-SUFFIX,mytube.test",
+                 "DOMAIN-SUFFIX,late.test", "DOMAIN-KEYWORD,example"],
+                reference,
+            ),
+            ["DOMAIN-SUFFIX,a.example,PROXY", "DOMAIN-SUFFIX,mytube.test,Video"],
+        )
+
+
+
+LOCAL_NAMES = ["localhost", "app.localhost", "api.dev.localhost", "nas.local",
+               "router.lan", "printer.home.arpa", "host.docker.internal", "svc.corp.internal"]
+
+
+class LocalNetworkTests(unittest.TestCase):
+    """Local and private names stay on the local network in every edition."""
+
+    @classmethod
+    def setUpClass(cls):
+        manifest = json.loads((ROOT / "config/sources.json").read_text(encoding="utf-8"))
+        outputs = build.render_all()
+        cls.sections = {name: parse_conf(outputs[ROOT / "dist" / name]) for name in EDITIONS}
+        cls.expanded = {
+            name: expand_rules_locally(
+                secs["[Rule]"], manifest["project_repo"], manifest["project_branch"]
+            )
+            for name, secs in cls.sections.items()
+        }
+
+    def test_local_names_route_direct_first(self):
+        for name, rules in self.expanded.items():
+            for domain in LOCAL_NAMES:
+                for geo in (GEO_CN, GEO_NON_CN):
+                    with self.subTest(edition=name, domain=domain, geo=geo):
+                        self.assertEqual(route_domain_hit(rules, domain, geo)[0], "DIRECT")
+
+    def test_local_names_skip_proxy_and_resolve_locally(self):
+        for name, secs in self.sections.items():
+            with self.subTest(edition=name):
+                general = dict(line.split(" = ", 1) for line in secs["[General]"])
+                skip = general["skip-proxy"].split(",")
+                for entry in ["localhost", "*.localhost", "*.local", "*.lan",
+                              "*.home.arpa", "*.internal"]:
+                    self.assertIn(entry, skip)
+                host = dict(line.split(" = ", 1) for line in secs["[Host]"])
+                self.assertEqual(host["localhost"], "127.0.0.1")
+                self.assertEqual(host["*.localhost"], "127.0.0.1")
+                for suffix in ["*.local", "*.lan", "*.home.arpa", "*.internal"]:
+                    self.assertEqual(host[suffix], "server:system")
 
 
 if __name__ == "__main__":
