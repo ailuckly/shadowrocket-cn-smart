@@ -4,7 +4,7 @@
 
 **为中国大陆设计的 Shadowrocket 分流配置**
 
-国内直连 · 境外代理 · DNS 全程加密
+国内直连 · 境外代理 · 境外 DNS 加密
 
 [![Release](https://img.shields.io/github/v/release/ailuckly/shadowrocket-cn-smart?style=flat-square&color=1f6feb)](https://github.com/ailuckly/shadowrocket-cn-smart/releases/latest)
 [![Check](https://img.shields.io/github/actions/workflow/status/ailuckly/shadowrocket-cn-smart/check.yml?branch=main&style=flat-square&label=check)](https://github.com/ailuckly/shadowrocket-cn-smart/actions/workflows/check.yml)
@@ -29,10 +29,10 @@
 ## 特性
 
 - **精细分流**：中国区 iCloud、App Store 下载、Apple Pay、地图、世纪互联与 Azure 中国、Windows 更新、Steam 下载直连；全球 Apple、Microsoft、Google 与 AI 服务走代理。
-- **DNS 防泄露**：默认 DoH 经代理发出，国内域名使用国内 DoH，节点域名单独引导解析；劫持 53 端口，代理流量禁用 QUIC。
+- **DNS 防泄露**：境外域名默认经代理 DoH 解析，国内域名使用国内 DoH；劫持 53 端口，代理流量禁用 QUIC。例外：节点域名引导解析与国内 DoH 的备用使用明文 `223.5.5.5` / `119.29.29.29`，`.local` 等本地域名交给系统 DNS。默认仅 IPv4（`ipv6 = false`）。
 - **数据清洗**：剔除上游混入国内列表的查 IP 站、海外版应用与 PT 站；规则冲突在构建时直接报错。
 - **两种形态**：离线版单文件内置全部规则；在线版内联不到 200 条，大表通过 `DOMAIN-SET` 加载，内存占用更低。
-- **可验证**：四个版本由同一套源文件构建，离线回归测试逐一比对，分流结果完全一致。
+- **可验证**：四个版本由同一套源文件构建；离线版与在线版（同为极简或同为策略组）由回归测试逐一比对，分流结果一致。极简版与策略组版的服务覆盖范围不同，个别服务域名在两者中可能命中不同规则。
 
 ## 版本
 

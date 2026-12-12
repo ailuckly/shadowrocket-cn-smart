@@ -97,6 +97,43 @@ class ProfileGroupTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             render({"with_groups": True, "policy_rewrite": {"PROXY": "Nope"}})
 
+    def test_group_loop_after_rewrite_is_rejected(self):
+        with self.assertRaises(ValueError) as ctx:
+            render(
+                {
+                    "with_groups": True,
+                    "proxy_groups_prepend": ["私有出口 = select,AI,DIRECT"],
+                    "policy_rewrite": {"PROXY": "私有出口"},
+                }
+            )
+        message = str(ctx.exception)
+        self.assertIn("Proxy group loop", message)
+        self.assertIn("私有出口", message)
+        self.assertIn("AI", message)
+
+    def test_public_groups_have_no_loop(self):
+        text = (ROOT / "config" / "proxy-groups.ini").read_text(encoding="utf-8")
+        build.check_group_cycles(text)
+        with self.assertRaises(ValueError):
+            build.check_group_cycles("[Proxy Group]\nA = select,B,DIRECT\nB = select,C\nC = select,A")
+
+    def test_overlay_cannot_target_published_files(self):
+        for output_dir, prefix in [
+            (str(ROOT / "dist"), "Shadowrocket-CN-Smart-Group"),
+            (str(ROOT / "rules"), "Leak"),
+            (str(ROOT), "Shadowrocket-CN-Smart-Host"),
+        ]:
+            with self.subTest(output_dir=output_dir):
+                with self.assertRaises(ValueError) as ctx:
+                    render({"output_dir": output_dir, "output_prefix": prefix})
+                self.assertIn("inside the repository", str(ctx.exception))
+
+    def test_overlay_may_target_ignored_folder_or_outside_repo(self):
+        inside = render({"output_dir": str(ROOT / "host-conf"), "output_prefix": "T"})
+        self.assertTrue(all(p.parent == (ROOT / "host-conf").resolve() for p in inside))
+        outside = render({"output_prefix": "T"})  # temp dir outside the repo
+        self.assertEqual(len(outside), 2)
+
     def test_profile_without_new_keys_is_unchanged(self):
         base = {"output_prefix": "Test-Host", "with_groups": True}
         a = render(base)

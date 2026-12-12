@@ -69,7 +69,11 @@
       "DOMAIN-SUFFIX,googlevideo.com",
       "DOMAIN-SUFFIX,ytimg.com",
       "DOMAIN-SUFFIX,ggpht.com",
-      "DOMAIN,youtubei.googleapis.com"
+      "DOMAIN,youtubei.googleapis.com",
+      "DOMAIN-SUFFIX,youtube-nocookie.com",
+      "DOMAIN-SUFFIX,yt.be",
+      "DOMAIN-SUFFIX,youtubekids.com",
+      "DOMAIN,youtube.googleapis.com"
     ]
   },
   {
@@ -129,7 +133,8 @@
       "DOMAIN-SUFFIX,ipstatp.com",
       "DOMAIN-SUFFIX,muscdn.com",
       "DOMAIN-SUFFIX,sgpstatp.com",
-      "DOMAIN-SUFFIX,tik-tokapi.com"
+      "DOMAIN-SUFFIX,tik-tokapi.com",
+      "DOMAIN-SUFFIX,tiktokv.us"
     ]
   },
   {
@@ -196,7 +201,11 @@
       "DOMAIN-SUFFIX,whatsapp.net",
       "DOMAIN-SUFFIX,threads.net",
       "DOMAIN-SUFFIX,messenger.com",
-      "DOMAIN-SUFFIX,meta.com"
+      "DOMAIN-SUFFIX,meta.com",
+      "DOMAIN-SUFFIX,threads.com",
+      "DOMAIN-SUFFIX,facebook.net",
+      "DOMAIN-SUFFIX,fb.me",
+      "DOMAIN-SUFFIX,oculus.com"
     ]
   },
   {
@@ -221,7 +230,8 @@
       "DOMAIN-SUFFIX,amzn.to",
       "DOMAIN-SUFFIX,media-amazon.com",
       "DOMAIN-SUFFIX,ssl-images-amazon.com",
-      "DOMAIN-SUFFIX,primevideo.com"
+      "DOMAIN-SUFFIX,primevideo.com",
+      "DOMAIN-SUFFIX,aiv-cdn.net"
     ]
   },
   {

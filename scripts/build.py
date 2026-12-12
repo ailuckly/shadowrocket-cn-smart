@@ -97,12 +97,16 @@ def collapse_duplicate_targets(
     lines: list[str],
     authoritative_suffixes=frozenset(),
     allow_cross_policy_drop: bool = False,
+    curated=frozenset(),
 ) -> list[str]:
     """Drop rules already matched by an earlier exact or suffix rule.
 
     For standard two-policy builds (allow_cross_policy_drop=False), a narrower rule
     with a different policy under an earlier suffix raises ValueError unless that
     earlier suffix is an explicit direct exception.
+    A hand-written rule (in `curated`) that repeats an earlier name with another
+    policy also raises: it would never take effect. Same-name overlaps between the
+    bulk upstream tables are expected and the earlier table wins silently.
     For multi-group builds (allow_cross_policy_drop=True), earlier service-group
     suffixes intentionally claim subdomains before the bulk PROXY/DIRECT tables.
     """
@@ -116,21 +120,32 @@ def collapse_duplicate_targets(
     # match a domain request (keyword, DOMAIN-SET/RULE-SET, GEOIP, logic rules...).
     last_opaque = -1
 
+    def tolerated(earlier_policy: str, policy: str, suffix: str | None) -> bool:
+        # A later rule with another policy is only dropped silently when that is
+        # declared: multi-group builds, or an explicit direct exception suffix.
+        return (
+            earlier_policy == policy
+            or allow_cross_policy_drop
+            or (suffix is not None and suffix in authoritative_suffixes)
+        )
+
     def unreachable(name: str, policy: str, rule: str, kind: str) -> bool:
-        if kind == "DOMAIN" and name in exacts:
-            return True
         cover = _earliest_cover(name, suffixes)
+        if kind == "DOMAIN" and name in exacts:
+            earlier = exacts[name]
+            # An authoritative suffix covering the name also explains the duplicate.
+            if rule in curated and not tolerated(earlier, policy, cover[1] if cover else None):
+                conflicts.append(f"{rule} duplicates DOMAIN,{name},{earlier}")
+            return True
         if cover is None:
             return False
         _order, suffix, cover_policy = cover
-        if (
-            suffix == name
-            or cover_policy == policy
-            or suffix in authoritative_suffixes
-            or allow_cross_policy_drop
-        ):
+        if suffix == name:
+            if rule in curated and not tolerated(cover_policy, policy, suffix):
+                conflicts.append(f"{rule} duplicates DOMAIN-SUFFIX,{suffix},{cover_policy}")
             return True
-        conflicts.append(f"{rule} covered by DOMAIN-SUFFIX,{suffix},{cover_policy}")
+        if not tolerated(cover_policy, policy, suffix):
+            conflicts.append(f"{rule} covered by DOMAIN-SUFFIX,{suffix},{cover_policy}")
         return True
 
     for line in lines:
@@ -328,6 +343,22 @@ def apply_general_overlay(general_text: str, profile: dict | None) -> str:
     skip_append = profile.get("skip_proxy_append", [])
     tun_append = profile.get("tun_excluded_routes_append", [])
     overrides = profile.get("general_overrides", {})
+    # Override and append on the same key would silently drop one of them.
+    ambiguous = [
+        key
+        for key, append_field in [
+            ("skip-proxy", "skip_proxy_append"),
+            ("tun-excluded-routes", "tun_excluded_routes_append"),
+            ("always-real-ip", "always_real_ip"),
+        ]
+        if key in overrides and profile.get(append_field)
+    ]
+    if ambiguous:
+        raise ValueError(
+            "Profile both overrides and appends to: "
+            + ", ".join(ambiguous)
+            + " (use either general_overrides or the *_append field)"
+        )
     seen_keys = set()
 
     for line in lines:
@@ -437,6 +468,45 @@ def apply_proxy_group_overlay(proxy_groups_text: str, profile: dict | None) -> s
     return "\n".join(out)
 
 
+def check_group_cycles(proxy_group_block: str) -> None:
+    """Reject proxy groups that select each other in a loop, printing the loop."""
+    members: dict[str, list[str]] = {}
+    for raw in proxy_group_block.splitlines():
+        line = raw.strip()
+        if " = " not in line or line.startswith("#"):
+            continue
+        name, rhs = line.split(" = ", 1)
+        tokens = _split_top_level(rhs)[1:]
+        refs = []
+        for tok in tokens:
+            if tok.startswith("policy-select-name="):
+                refs.append(tok.split("=", 1)[1])
+            elif "=" not in tok:
+                refs.append(tok)
+        members[name.strip()] = refs
+
+    state: dict[str, int] = {}  # 1 = on the current path, 2 = finished
+    path: list[str] = []
+
+    def visit(group: str) -> None:
+        state[group] = 1
+        path.append(group)
+        for ref in members[group]:
+            if ref not in members:
+                continue
+            if state.get(ref) == 1:
+                loop = path[path.index(ref):] + [ref]
+                raise ValueError("Proxy group loop: " + " -> ".join(loop))
+            if ref not in state:
+                visit(ref)
+        path.pop()
+        state[group] = 2
+
+    for group in members:
+        if group not in state:
+            visit(group)
+
+
 def render_config(
     *,
     manifest: dict,
@@ -487,6 +557,14 @@ def render_config(
     general_block = apply_general_overlay(general_text, profile)
     host_block = apply_host_overlay(host_text, profile)
     auth_suffixes = authoritative_direct_suffixes(direct_exc_lines)
+    # Hand-written rules: a silently shadowed one is a mistake, not upstream noise.
+    curated = frozenset(
+        (profile or {}).get("top_rules", [])
+        + list(lan_lines)
+        + list(direct_exc_lines)
+        + list(proxy_core_lines)
+        + list(direct_extra_lines)
+    )
 
     rule_lines: list[str] = []
     if profile and profile.get("top_rules"):
@@ -523,6 +601,7 @@ def render_config(
             rule_lines,
             authoritative_suffixes=auth_suffixes,
             allow_cross_policy_drop=with_groups,
+            curated=curated,
         )
     elif mode == "online":
         if with_groups:
@@ -555,6 +634,7 @@ def render_config(
             rule_lines,
             authoritative_suffixes=auth_suffixes,
             allow_cross_policy_drop=with_groups,
+            curated=curated,
         )
     else:
         raise ValueError(f"Unknown mode: {mode}")
@@ -583,7 +663,9 @@ def render_config(
     parts = ["\n".join(header), general_block]
     if with_groups:
         assert proxy_groups_text is not None
-        parts.append(apply_proxy_group_overlay(proxy_groups_text, profile))
+        group_block = apply_proxy_group_overlay(proxy_groups_text, profile)
+        check_group_cycles(group_block)
+        parts.append(group_block)
     parts.append("[Rule]\n" + "\n".join(rule_lines).rstrip())
     parts.append(host_block)
     return "\n\n".join(parts) + "\n"
@@ -680,7 +762,36 @@ def render_profile(profile_path: Path) -> dict[Path, str]:
             with_groups=with_groups,
             profile=profile,
         )
+    check_private_targets(outputs)
     return outputs
+
+
+# Git-ignored folders inside the repository where private overlays may be written.
+PRIVATE_DIRS_IN_REPO = ("host-conf", "private")
+
+
+def check_private_targets(outputs: dict[Path, str]) -> None:
+    """Refuse overlay paths that could overwrite or join the published files.
+
+    Private overlays hold intranet hosts and VPN routes, so inside the repository
+    they may only go to a git-ignored private folder; anywhere outside it is fine.
+    """
+    root = ROOT.resolve()
+    allowed = [root / name for name in PRIVATE_DIRS_IN_REPO]
+    bad = []
+    for path in outputs:
+        target = path.resolve()
+        if not target.is_relative_to(root):
+            continue
+        if not any(target.is_relative_to(folder) for folder in allowed):
+            bad.append(str(target))
+    if bad:
+        raise ValueError(
+            "Private overlay would be written inside the repository outside "
+            + ", ".join(f"{n}/" for n in PRIVATE_DIRS_IN_REPO)
+            + " (check output_dir / output_prefix):\n  "
+            + "\n  ".join(bad)
+        )
 
 
 def display_path(path: Path) -> str:

@@ -404,15 +404,21 @@ class ConfigV2Tests(unittest.TestCase):
                 name, rhs = line.split(" = ", 1)
                 groups[name] = re.compile(rhs.split("policy-regex-filter=", 1)[1])
         cases = {
-            "美国节点": (["🇺🇸 US 01", "US01", "USA-LA", "美国 02"], ["RUS 01", "AUS-Sydney", "Plus 03", "俄罗斯"]),
-            "香港节点": (["HK01", "香港 IPLC"], ["HKG-Bus", "THK 1"]),
-            "新加坡节点": (["SG 01", "新加坡"], ["MSG-02"]),
-            "日本节点": (["JP-Tokyo", "日本 01"], ["XJPY"]),
-            "台湾节点": (["TW 01", "TWN-2"], ["ATW 1"]),
-            "韩国节点": (["KR 01", "KOR-Seoul"], ["SKR"]),
+            "美国节点": (
+                ["🇺🇸 US 01", "US01", "USA-LA", "美国 02", "us-lax"],
+                ["RUS 01", "AUS-Sydney", "Plus 03", "俄罗斯", "美国 官网 example.com"],
+            ),
+            "香港节点": (
+                ["HK01", "香港 IPLC", "hk-01", "hongkong 2"],
+                ["HKG-Bus", "THK 1", "香港 剩余流量：100G", "香港 套餐到期：2027-01-01", "Chongqing CN"],
+            ),
+            "新加坡节点": (["SG 01", "新加坡", "sg-01", "Singapore 02"], ["MSG-02", "新加坡 最新网址", "Helsingborg SE"]),
+            "日本节点": (["JP-Tokyo", "日本 01", "jp-01"], ["XJPY", "日本 重置日期"]),
+            "台湾节点": (["TW 01", "TWN-2", "tw-01"], ["ATW 1"]),
+            "韩国节点": (["KR 01", "KOR-Seoul", "kr-01"], ["SKR", "韩国 过期时间"]),
             "Gemini可用": (
-                ["US 01", "JP-Tokyo", "SG-IEPL", "Taiwan 01", "KR 01", "🇺🇸 美国 02"],
-                ["HK 01", "香港 01", "Hong Kong", "hongkong 2", "US 剩余流量 10G", "RUS 01"],
+                ["US 01", "JP-Tokyo", "SG-IEPL", "Taiwan 01", "KR 01", "🇺🇸 美国 02", "us-lax", "jp-01", "Singapore 02", "Chongqing CN 🇯🇵 JP"],
+                ["HK 01", "香港 01", "Hong Kong", "hongkong 2", "US 剩余流量 10G", "RUS 01", "hk-01 us", "Helsingborg SE"],
             ),
         }
         for group, (good, bad) in cases.items():
@@ -588,6 +594,31 @@ class GeoipAwareRoutingTests(unittest.TestCase):
                     self.assertEqual(
                         route_domain_hit(rules, d, GEO_NON_CN), ("PROXY", "FINAL")
                     )
+
+    def test_service_entry_points_follow_their_group(self):
+        """Acceptance: picking a region for a service group moves all its entry points.
+
+        Each domain must hit that service's group in the group editions, so a user
+        whose home node and service group are in different regions gets one exit.
+        """
+        entry_points = {
+            "YouTube": ["www.youtube.com", "www.youtube-nocookie.com", "yt.be", "www.youtubekids.com",
+                        "youtubei.googleapis.com", "youtube.googleapis.com", "i.ytimg.com"],
+            "Facebook": ["threads.net", "www.threads.com", "connect.facebook.net", "fb.me",
+                         "www.instagram.com", "web.whatsapp.com", "www.oculus.com"],
+            "TikTok": ["www.tiktok.com", "api.tiktokv.us", "sf16.byteoversea.com"],
+            "Amazon": ["www.amazon.com", "www.primevideo.com", "atv-ps.aiv-cdn.net"],
+            "Twitter": ["x.com", "t.co", "pbs.twimg.com"],
+            "Netflix": ["www.netflix.com", "occ.nflxvideo.net"],
+        }
+        for name in ("Shadowrocket-CN-Smart-Group-Offline.conf", "Shadowrocket-CN-Smart-Group-Online.conf"):
+            rules = self.expanded[name]
+            for group, domains in entry_points.items():
+                for d in domains:
+                    for geo in (GEO_CN, GEO_NON_CN):
+                        with self.subTest(edition=name, domain=d, geo=geo):
+                            policy, hit = route_domain_hit(rules, d, geo)
+                            self.assertEqual(policy, group, f"{d} decided by {hit}")
 
     def test_overseas_services_proxy_even_on_china_ip(self):
         """Acceptance: a China IP must not send these overseas services direct."""

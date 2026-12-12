@@ -4,7 +4,7 @@
 
 **A precise, leak-resistant Shadowrocket profile for mainland China**
 
-Domestic direct · Overseas proxied · DNS encrypted end to end
+Domestic direct · Overseas proxied · Overseas DNS encrypted
 
 [![Release](https://img.shields.io/github/v/release/ailuckly/shadowrocket-cn-smart?style=flat-square&color=1f6feb)](https://github.com/ailuckly/shadowrocket-cn-smart/releases/latest)
 [![Check](https://img.shields.io/github/actions/workflow/status/ailuckly/shadowrocket-cn-smart/check.yml?branch=main&style=flat-square&label=check)](https://github.com/ailuckly/shadowrocket-cn-smart/actions/workflows/check.yml)
@@ -29,10 +29,10 @@ Domestic direct · Overseas proxied · DNS encrypted end to end
 ## Features
 
 - **Precise routing**: China-region iCloud, App Store downloads, Apple Pay, Maps, 21Vianet / Azure China, Windows Update and Steam downloads go direct; global Apple, Microsoft, Google and AI services go through the proxy.
-- **DNS leak protection**: default DoH is sent through the proxy, domestic domains use domestic DoH, and node hostnames have a separate bootstrap resolver; port 53 is hijacked and QUIC is blocked for proxied traffic.
+- **DNS leak protection**: overseas domains resolve through DoH sent via the proxy, domestic domains use domestic DoH; port 53 is hijacked and QUIC is blocked for proxied traffic. Exceptions: node hostname bootstrap and the domestic DoH fallback use plain `223.5.5.5` / `119.29.29.29`, and local names such as `.local` go to the system resolver. IPv4 only by default (`ipv6 = false`).
 - **Cleaned data**: IP-check sites, overseas app variants and private trackers wrongly listed as Chinese upstream are removed; rule conflicts fail the build.
 - **Two forms**: offline editions embed every rule in one file; online editions inline fewer than 200 rules and load large lists via `DOMAIN-SET` for a smaller memory footprint.
-- **Verifiable**: all four editions are built from the same sources, and offline regression tests confirm they route identically.
+- **Verifiable**: all four editions are built from the same sources; regression tests confirm each offline edition routes the same as its online counterpart (lite vs lite, group vs group). Lite and group editions cover services differently, so a few service domains can match different rules between them.
 
 ## Editions
 
