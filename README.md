@@ -47,7 +47,35 @@
 
 ## 快速开始
 
-1. 复制上表中的链接，在 Shadowrocket **配置 → `+`** 中粘贴下载，点击该配置选择 **使用配置**。
+1. 导入配置，任选一种方式，导入后点击该配置选择 **使用配置**：
+   - **一键导入**：在 iPhone / iPad 上复制下面对应的一行，粘贴到 Safari 地址栏打开，Shadowrocket 会自动下载该配置。
+   - **手动导入**：复制上表中的链接，在 Shadowrocket **配置 → `+`** 中粘贴下载。
+
+   **在线版**（推荐）
+
+   ```text
+   shadowrocket://config/add/https://raw.githubusercontent.com/ailuckly/shadowrocket-cn-smart/main/dist/Shadowrocket-CN-Smart-Online.conf
+   ```
+
+   在线策略组版
+
+   ```text
+   shadowrocket://config/add/https://raw.githubusercontent.com/ailuckly/shadowrocket-cn-smart/main/dist/Shadowrocket-CN-Smart-Group-Online.conf
+   ```
+
+   离线版
+
+   ```text
+   shadowrocket://config/add/https://raw.githubusercontent.com/ailuckly/shadowrocket-cn-smart/main/dist/Shadowrocket-CN-Smart-Offline.conf
+   ```
+
+   离线策略组版
+
+   ```text
+   shadowrocket://config/add/https://raw.githubusercontent.com/ailuckly/shadowrocket-cn-smart/main/dist/Shadowrocket-CN-Smart-Group-Offline.conf
+   ```
+
+   <sub>GitHub 不允许 README 中的 `shadowrocket://` 链接直接点击，所以需要点代码块右上角的复制按钮，再到 Safari 打开。</sub>
 2. 回到首页选择节点，将 **全局路由** 设为 **配置**。
 3. 在设置中开启 **禁用 STUN**，然后连接。
 
@@ -91,6 +119,25 @@ flowchart LR
 | [`adblock-mitm`](https://raw.githubusercontent.com/ailuckly/shadowrocket-cn-smart/main/modules/adblock-mitm.module) | 本机自签 | 改写 B站、知乎、微博的开屏广告接口，见[说明](docs/modules.md) |
 | [`block-httpdns`](https://raw.githubusercontent.com/ailuckly/shadowrocket-cn-smart/main/modules/block-httpdns.module) | — | 拦截常见 HttpDNS，让 App 回到标准 DNS |
 | [`corporate-vpn-template`](https://raw.githubusercontent.com/ailuckly/shadowrocket-cn-smart/main/modules/corporate-vpn-template.module) | — | macOS 上与企业 VPN 共存，见[指南](docs/corporate-vpn.md) |
+
+## 更新日志
+
+### 2026-12-12
+
+在线版在 App 中更新配置即可获得；离线版请从上表链接重新下载。
+
+- **在线版不再依赖远程规则表**：常用境外服务（AI、Google、YouTube、X、Telegram、GitHub 等）与国内常用网站的关键域名直接写入配置。规则表首次没下载到时，这些服务仍按名分流，结果与离线版一致。
+- **组网工具**：`100.64.0.0/10` 不再排除出隧道，开启 Shadowrocket 时 Tailscale 等设备间流量不再被绕开。
+- **本地开发**：`*.localhost` 指向本机；`.internal`（如 `host.docker.internal`）直连并交给系统 DNS。
+- **地区节点组**：排除「剩余流量」「到期」等信息节点；`Chongqing`、`Helsingborg` 不再误判为香港、新加坡节点；英文名不区分大小写。
+- **服务分组**：Threads、`youtube-nocookie.com`、`yt.be`、TikTok 美区、Prime Video CDN 等归入对应分组。
+- **哔哩哔哩海外版**：`bilibili.tv`、`biliintl.com` 按名走代理，不再可能因解析到国内 IP 而直连。
+- **工程**：回归测试增至 48 项，新增常用服务验收与远程规则缺失场景；上游同步先完整构建再替换快照；新增 `scripts/check_remote.py` 核对线上规则文件；本机私有配置不能写入公开目录。
+- 新增 [验收记录](docs/acceptance.md)，规则模拟与真机验收分开记录。
+
+### v2.0.0 · 2026-11-20
+
+模块化构建、四个版本、在线版、26 个策略组与可选模块，详见 [Release 说明](https://github.com/ailuckly/shadowrocket-cn-smart/releases/tag/v2.0.0)。更早版本见 [Releases](https://github.com/ailuckly/shadowrocket-cn-smart/releases)。
 
 ## 已知限制
 
