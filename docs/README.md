@@ -4,14 +4,32 @@
 
 开始前需要已安装 Shadowrocket，并有自己的可用节点。
 
+## 直接导入在线版
+
+复制下方地址到 Shadowrocket 的 **配置 → ＋**，下载后选择 **使用配置**。首页选择自己的节点，把 **全局路由** 设为 **配置**。请勿把这个地址填入节点订阅。
+
+```text
+https://raw.githubusercontent.com/ailuckly/shadowrocket-cn-smart/main/dist/Shadowrocket-CN-Smart-Online.conf
+```
+
+也可以用手机相机扫描下方二维码，或复制下方地址到 Safari 地址栏。
+
+<img src="images/import-online.png" width="190" height="190" alt="导入在线版">
+
+```text
+shadowrocket://config/add/https://raw.githubusercontent.com/ailuckly/shadowrocket-cn-smart/main/dist/Shadowrocket-CN-Smart-Online.conf
+```
+
+从旧版升级时，请备份个人改动并更新整份配置。单独更新远程规则表不会替换本地的 Host、策略组或优先规则。
+
 ## 1. 选择版本
 
 | 版本 | 文件 | 适合 |
 | --- | --- | --- |
-| 在线版 · 推荐 | [`Shadowrocket-CN-Smart-Online.conf`](../dist/Shadowrocket-CN-Smart-Online.conf) | 大多数用户，内存占用最低 |
-| 在线策略组版 | [`Shadowrocket-CN-Smart-Group-Online.conf`](../dist/Shadowrocket-CN-Smart-Group-Online.conf) | 需要为 AI、流媒体等单独选节点 |
-| 离线版 | [`Shadowrocket-CN-Smart-Offline.conf`](../dist/Shadowrocket-CN-Smart-Offline.conf) | 不希望依赖远程规则 |
-| 离线策略组版 | [`Shadowrocket-CN-Smart-Group-Offline.conf`](../dist/Shadowrocket-CN-Smart-Group-Offline.conf) | 离线 + 策略组 |
+| 在线版 · 推荐 | [`Shadowrocket-CN-Smart-Online.conf`](https://raw.githubusercontent.com/ailuckly/shadowrocket-cn-smart/main/dist/Shadowrocket-CN-Smart-Online.conf) | 大多数用户，内存占用最低 |
+| 在线策略组版 | [`Shadowrocket-CN-Smart-Group-Online.conf`](https://raw.githubusercontent.com/ailuckly/shadowrocket-cn-smart/main/dist/Shadowrocket-CN-Smart-Group-Online.conf) | 需要为 AI、流媒体等单独选节点 |
+| 离线版 | [`Shadowrocket-CN-Smart-Offline.conf`](https://raw.githubusercontent.com/ailuckly/shadowrocket-cn-smart/main/dist/Shadowrocket-CN-Smart-Offline.conf) | 不希望依赖远程规则 |
+| 离线策略组版 | [`Shadowrocket-CN-Smart-Group-Offline.conf`](https://raw.githubusercontent.com/ailuckly/shadowrocket-cn-smart/main/dist/Shadowrocket-CN-Smart-Group-Offline.conf) | 离线 + 策略组 |
 
 ## 2. 导入并启用
 
@@ -23,7 +41,7 @@
 
 1. 在首页选择节点。
 2. 将 **全局路由** 设为 **配置**，点击连接即可。
-   - *可选隐私设置*：日常微信语音、游戏联机、Tailscale 组网与远程桌面直连请保持 STUN 默认开启；仅在需要严格隐藏浏览器 WebRTC 真实公网 IP 时，再前往设置开启「禁用 STUN」。
+   - *可选隐私设置*：日常微信语音、游戏联机、Tailscale 组网与远程桌面直连请保持 STUN 默认开启；需要限制 STUN 时可在设置开启「禁用 STUN」，这可能影响通话和点对点连接。
 
 ![全局路由选择「配置」](images/routing-mode.jpg)
 

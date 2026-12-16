@@ -165,6 +165,55 @@ class RemoteCheckTests(unittest.TestCase):
             ["404: rules/services/bilibili-intl.list", "differs from local: rules/proxy-domains.txt"],
         )
 
+    def test_remote_timeout_does_not_hide_other_bad_links(self):
+        def fetch(url):
+            if url.endswith("proxy-domains.txt"):
+                raise TimeoutError("timed out")
+            if url.endswith("tailscale-template.module"):
+                return None
+            return (ROOT / url.split(f"/{self.branch}/", 1)[1]).read_bytes()
+
+        problems = check_remote.check(ROOT, self.repo, self.branch, self.branch, fetch)
+        self.assertCountEqual(problems, [
+            "unable to fetch rules/proxy-domains.txt: timed out",
+            "404: modules/tailscale-template.module",
+        ])
+
+    def test_historical_tag_requires_matching_snapshot_but_allows_main_to_advance(self):
+        tag = "v2.1.0"
+        def snapshot(url):
+            prefix = f"https://raw.githubusercontent.com/{self.repo}/{tag}/"
+            self.assertTrue(url.startswith(prefix))
+            return (ROOT / url.removeprefix(prefix)).read_bytes()
+
+        self.assertEqual(check_remote.check(ROOT, self.repo, self.branch, tag, snapshot), [])
+        def newer_file(url):
+            if url.endswith("/proxy-domains.txt"):
+                return b"changed rules"
+            return snapshot(url)
+
+        self.assertEqual(check_remote.check(ROOT, self.repo, self.branch, tag, newer_file),
+                         ["differs from local: rules/proxy-domains.txt"])
+        self.assertEqual(check_remote.check(ROOT, self.repo, self.branch, self.branch,
+                                           lambda url: b"new version", check_content=False), [])
+
+    def test_availability_still_rejects_missing_empty_and_timed_out_files(self):
+        def fetch(url):
+            if url.endswith("/direct-domains.txt"):
+                return b" \n"
+            if url.endswith("/proxy-domains.txt"):
+                raise TimeoutError("timed out")
+            if url.endswith("/github.list"):
+                return None
+            return b"new version"
+
+        problems = check_remote.check(ROOT, self.repo, self.branch, self.branch, fetch, check_content=False)
+        self.assertCountEqual(problems, [
+            "empty remote file: rules/direct-domains.txt",
+            "unable to fetch rules/proxy-domains.txt: timed out",
+            "404: rules/services/github.list",
+        ])
+
     def test_url_to_another_branch_or_no_lists_fails(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)

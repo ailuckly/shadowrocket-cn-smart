@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import ipaddress
 import json
 from pathlib import Path
 import re
@@ -102,10 +103,11 @@ def collapse_duplicate_targets(
     lines: list[str],
     authoritative_suffixes=frozenset(),
     authoritative_exacts=frozenset(),
+    authoritative_ip_rules=frozenset(),
     allow_cross_policy_drop: bool = False,
     curated=frozenset(),
 ) -> list[str]:
-    """Drop rules already matched by an earlier exact or suffix rule.
+    """Drop rules already matched by an earlier exact, suffix or network rule.
 
     For standard two-policy builds (allow_cross_policy_drop=False), a narrower rule
     with a different policy under an earlier suffix raises ValueError unless that
@@ -120,7 +122,7 @@ def collapse_duplicate_targets(
     exacts = {}
     exact_pos = {}
     suffixes = {}
-    ip_seen = set()
+    ip_seen = {}
     conflicts = []
     seen = 0
     # Index in `kept` of the last rule this pass cannot see into that may still
@@ -163,10 +165,21 @@ def collapse_duplicate_targets(
     for line in lines:
         if line.startswith(("IP-CIDR,", "IP-CIDR6,")):
             parts = line.split(",")
-            key = (parts[0], parts[1])
-            if key in ip_seen:
+            net = ipaddress.ip_network(parts[1], strict=False)
+            if (parts[0] == "IP-CIDR") != (net.version == 4):
+                raise ValueError(f"CIDR family mismatch: {line}")
+            # First match wins. A narrower exception BEFORE a wider network is valid.
+            previous = next(
+                (rule for earlier, rule in ip_seen.items()
+                 if earlier.version == net.version and net.subnet_of(earlier)),
+                None,
+            )
+            if previous is not None:
+                # Allow an explicit private override only after top_rules itself passed validation.
+                if previous not in authoritative_ip_rules and previous.split(",")[2:] != parts[2:]:
+                    raise ValueError(f"Conflicting IP rules: {previous} vs {line}")
                 continue
-            ip_seen.add(key)
+            ip_seen[net] = line
             if _may_match_domain_request(line):
                 last_opaque = len(kept)
             kept.append(line)
@@ -392,31 +405,15 @@ def _curated_domain_rules_as_policy(lines: list[str], target_policy: str) -> lis
     return out
 
 
-def build_ruleset_files(
-    manifest: dict,
+def build_domain_sets(
     upstream: dict[str, list[str]],
     services: list[dict],
     lan_lines: list[str],
     direct_exc_lines: list[str],
     proxy_core_lines: list[str],
     direct_extra_lines: list[str],
-) -> dict[Path, str]:
-    """Generate rules/ artifacts used by Git Online (DOMAIN-SET / RULE-SET) configs.
-
-    Important cross-version invariant:
-    Existing Shadowrocket Online users keep their previously downloaded .conf locally
-    while Shadowrocket auto-refreshes `rules/proxy-domains.txt` and `rules/direct-domains.txt`.
-    Therefore:
-    - `proxy-domains.txt` unions upstream PROXY with all non-domestic curated domain rules
-      (services.json + 03-proxy-core.list), pruned only against 01-lan + 02-direct-exceptions.
-    - `direct-domains.txt` unions upstream DIRECT with 04-direct-extra.list and domestic
-      service domain rules, pruned only against 01-lan + 02-direct-exceptions + proxy_rules
-      (never pruning 04-direct-extra out of direct-domains.txt!).
-    """
-    version = manifest["version"]
-    date = manifest["date"]
-    outputs: dict[Path, str] = {}
-
+) -> dict[str, list[str]]:
+    """Share the same pruned sets between the public build and private overlays."""
     curated_proxy = list(_curated_domain_rules_as_policy(proxy_core_lines, "PROXY"))
     curated_direct = list(
         _curated_domain_rules_as_policy(
@@ -439,8 +436,25 @@ def build_ruleset_files(
     before_direct = _domain_rules(proxy_rules)
     direct_candidates = sorted(set(upstream["DIRECT"]) | set(curated_direct))
     direct_rules = prune_domain_set(direct_candidates, before_direct)
-    pruned = {"PROXY": proxy_rules, "DIRECT": direct_rules}
+    return {"PROXY": proxy_rules, "DIRECT": direct_rules}
 
+
+def proxy_exceptions(sets: dict[str, list[str]], direct_extra: list[str]) -> list[str]:
+    """Keep narrow PROXY exceptions even if only the DIRECT list is available.
+
+    The inline domestic rules may include a target that was removed from the
+    remote DIRECT table during pruning. Check both sources of direct matches.
+    """
+    direct = name_router(sets["DIRECT"] + direct_extra)
+    return [rule for rule in sets["PROXY"] if direct(rule.split(",")[1]) == "DIRECT"]
+
+
+def build_ruleset_files(
+    manifest: dict, pruned: dict[str, list[str]], services: list[dict],
+) -> dict[Path, str]:
+    version = manifest["version"]
+    date = manifest["date"]
+    outputs: dict[Path, str] = {}
     for key, filename, desc in [
         ("PROXY", "proxy-domains.txt", "境外域名 DOMAIN-SET（含清洗后的 Apple/Microsoft 全球域名）"),
         ("DIRECT", "direct-domains.txt", "国内直连域名 DOMAIN-SET（已清洗境外脏数据与海外独立版应用）"),
@@ -652,6 +666,7 @@ def render_config(
     direct_extra_lines: list[str],
     upstream: dict[str, list[str]],
     services: list[dict],
+    online_exceptions: list[str],
     mode: str,
     with_groups: bool,
     profile: dict | None = None,
@@ -740,6 +755,10 @@ def render_config(
                 rule_lines.append(
                     f"RULE-SET,{raw_base}/services/{svc['slug']}.list,{svc['policy']}"
                 )
+        # Let updated service lists claim these hosts before the generic fallback.
+        rule_lines.append("")
+        rule_lines.append("# 国内直连后缀下的境外例外，远程代理表加载失败时仍按名代理。")
+        rule_lines.extend(online_exceptions)
         rule_lines.append("")
         rule_lines.append(
             "# 4. 境外域名 DOMAIN-SET（本仓库 Git 自动更新，Shadowrocket 原生哈希/Trie 索引，显著降低 iOS 内存）。"
@@ -764,6 +783,7 @@ def render_config(
         rule_lines,
         authoritative_suffixes=auth_suffixes,
         authoritative_exacts=overlay_exacts,
+        authoritative_ip_rules=frozenset(top_rules),
         allow_cross_policy_drop=with_groups,
         curated=curated,
     )
@@ -823,15 +843,11 @@ def render_all() -> dict[Path, str]:
 
     upstream = load_upstream_groups(manifest, filters)
 
-    outputs = build_ruleset_files(
-        manifest,
-        upstream,
-        services,
-        lan_lines,
-        direct_exc_lines,
-        proxy_core_lines,
-        direct_extra_lines,
+    sets = build_domain_sets(
+        upstream, services, lan_lines, direct_exc_lines, proxy_core_lines, direct_extra_lines
     )
+    outputs = build_ruleset_files(manifest, sets, services)
+    exceptions = proxy_exceptions(sets, direct_extra_lines)
 
     variants = [
         ("Shadowrocket-CN-Smart-Offline.conf", "offline", False),
@@ -851,6 +867,7 @@ def render_all() -> dict[Path, str]:
             direct_extra_lines=direct_extra_lines,
             upstream=upstream,
             services=services,
+            online_exceptions=exceptions,
             mode=mode,
             with_groups=with_groups,
         )
@@ -875,6 +892,11 @@ def render_profile(profile_path: Path) -> dict[Path, str]:
     direct_extra_lines = load_list_lines(CONFIG_DIR / "rules" / "04-direct-extra.list")
     upstream = load_upstream_groups(manifest, filters)
 
+    sets = build_domain_sets(
+        upstream, services, lan_lines, direct_exc_lines, proxy_core_lines, direct_extra_lines
+    )
+    exceptions = proxy_exceptions(sets, direct_extra_lines)
+
     profile = json.loads(profile_path.read_text(encoding="utf-8"))
     out_dir = (profile_path.parent / profile.get("output_dir", ".")).resolve()
     prefix = profile.get("output_prefix", "Shadowrocket-CN-Smart-Host")
@@ -893,6 +915,7 @@ def render_profile(profile_path: Path) -> dict[Path, str]:
             direct_extra_lines=direct_extra_lines,
             upstream=upstream,
             services=services,
+            online_exceptions=exceptions,
             mode=mode,
             with_groups=with_groups,
             profile=profile,

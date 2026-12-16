@@ -2,9 +2,10 @@
   {
     "slug": "gemini",
     "policy": "Gemini",
-    "comment": "Gemini 与 Google AI 开发套件（独立分组，支持一键切至自动排除香港的 Gemini可用 组）",
+    "comment": "Gemini 与 Google AI 开发套件（默认跟随首页节点，可手动切换候选组）",
     "rules": [
       "DOMAIN-SUFFIX,gemini.google.com",
+      "DOMAIN-SUFFIX,gemini.google",
       "DOMAIN-SUFFIX,aistudio.google.com",
       "DOMAIN-SUFFIX,ai.google.dev",
       "DOMAIN-SUFFIX,generativelanguage.googleapis.com",
@@ -88,6 +89,9 @@
       "DOMAIN-SUFFIX,genspark.ai",
       "DOMAIN-SUFFIX,dify.ai",
       "DOMAIN-SUFFIX,coze.com",
+      "DOMAIN-SUFFIX,coze.email",
+      "DOMAIN-SUFFIX,trae.guru",
+      "DOMAIN-SUFFIX,kimi.ai",
       "DOMAIN-SUFFIX,ciciai.com",
       "DOMAIN-SUFFIX,qwen.ai",
       "DOMAIN-SUFFIX,qwenlm.ai",
@@ -221,7 +225,7 @@
   {
     "slug": "telegram",
     "policy": "Telegram",
-    "comment": "Telegram（含媒体 CDN 与官方 IPv4/IPv6 直连网段）",
+    "comment": "Telegram（含媒体 CDN 与官方 IPv4/IPv6 网段，默认代理）",
     "rules": [
       "DOMAIN-SUFFIX,telegram.org",
       "DOMAIN-SUFFIX,telegram.me",
@@ -245,7 +249,6 @@
       "IP-CIDR,91.108.16.0/22,no-resolve",
       "IP-CIDR,91.108.20.0/22,no-resolve",
       "IP-CIDR,91.108.56.0/22,no-resolve",
-      "IP-CIDR,95.161.64.0/20,no-resolve",
       "IP-CIDR,149.154.160.0/20,no-resolve",
       "IP-CIDR,185.76.151.0/24,no-resolve",
       "IP-CIDR6,2001:67c:4e8::/48,no-resolve",
@@ -364,6 +367,10 @@
     "comment": "Google 全球服务",
     "rules": [
       "DOMAIN-SUFFIX,google.com",
+      "DOMAIN-SUFFIX,google.com.hk",
+      "DOMAIN-SUFFIX,google.com.tw",
+      "DOMAIN-SUFFIX,google.co.jp",
+      "DOMAIN-SUFFIX,google.com.sg",
       "DOMAIN-SUFFIX,google.cn",
       "DOMAIN-SUFFIX,googleapis.com",
       "DOMAIN-SUFFIX,googleapis.cn",

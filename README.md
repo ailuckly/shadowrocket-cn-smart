@@ -16,11 +16,42 @@
 
 </div>
 
-<br>
+## 快速导入（推荐在线版）
+
+**[下载在线配置](https://raw.githubusercontent.com/ailuckly/shadowrocket-cn-smart/main/dist/Shadowrocket-CN-Smart-Online.conf)** · [需要给 AI 单独选节点？下载策略组版](https://raw.githubusercontent.com/ailuckly/shadowrocket-cn-smart/main/dist/Shadowrocket-CN-Smart-Group-Online.conf)
+
+请自备可用节点或机场订阅。下面的链接用于下载分流配置，请在「配置」页添加，避免误填到首页的节点订阅。
+
+1. 复制下面的整行地址，打开 Shadowrocket → **配置 → ＋**，粘贴并下载。
+2. 点下载好的配置，选择 **使用配置**，确认右侧出现 ✓。
+3. 回到首页选节点，把 **全局路由** 设为 **配置**，连接即可。
+
+```text
+https://raw.githubusercontent.com/ailuckly/shadowrocket-cn-smart/main/dist/Shadowrocket-CN-Smart-Online.conf
+```
+
+<details>
+<summary><b>用手机扫码，或在 Safari 中直接打开 Shadowrocket</b></summary>
+
+在电脑上查看本页时，用 iPhone 相机扫描下方二维码，按提示打开 Shadowrocket。
+
+<img src="docs/images/import-online.png" alt="扫码导入 Shadowrocket 在线分流配置" width="190" height="190">
+
+在同一台手机上，复制下方整行到 Safari 地址栏打开。若未跳转，请用上面的 HTTPS 地址在「配置」页添加。
+
+```text
+shadowrocket://config/add/https://raw.githubusercontent.com/ailuckly/shadowrocket-cn-smart/main/dist/Shadowrocket-CN-Smart-Online.conf
+```
+
+</details>
+
+> **从旧版升级** 请在「配置」页更新整份配置或重新导入。仅刷新规则表无法更新路由器解析、系统下载例外或策略组。自定义过配置请先备份。
+
+打开 **请求日志**，访问 `www.10086.cn` 应显示 `DIRECT`，访问 `www.google.com` 应显示 `PROXY` 或对应策略组。详见[图文指南](docs/README.md)。
 
 <div align="center">
 
-| 33,000+ | 4 | 27 | 6 | 每周 |
+| 33,000+ | 4 | 27 | 7 | 每周 |
 | :---: | :---: | :---: | :---: | :---: |
 | 清洗后的域名规则 | 发行版本 | 策略组 | 可选模块 | 上游同步 |
 
@@ -28,63 +59,49 @@
 
 ## 特性
 
-- **精细分流**：中国区 iCloud、App Store 与 macOS 系统更新下载、Apple Pay、地图、世纪互联与 Azure 中国、Windows 更新、Steam 国内下载 CDN 直连；全球 Apple、Microsoft、Google、GitHub 与主流 AI 服务走代理。家用路由器后台、公共 Wi-Fi 认证页、STUN/游戏联机与组网默认免受 Fake-IP 干扰。
-- **DNS 防泄露**：境外域名默认经代理 DoH 解析，国内域名使用国内 DoH；劫持 53 端口，代理流量禁用 QUIC。例外：节点域名引导解析与国内 DoH 的备用使用明文 `223.5.5.5` / `119.29.29.29`，`.local` 与常见家用路由器后台交给系统 DNS。默认仅 IPv4（需双栈可叠加 `ipv6-enable` 模块）。
+- **精细分流**：中国区 iCloud、App Store 与 macOS 系统更新下载、Apple Pay、地图、世纪互联与 Azure 中国、Windows 更新、Steam 国内下载 CDN 直连；全球 Apple、Microsoft、Google、GitHub 与主流 AI 服务走代理。为常见路由器、公共 Wi-Fi 认证页、STUN 和组网域名设置真实 IP 例外。
+- **DNS 分流**：境外域名默认经代理 DoH 解析，国内域名使用国内 DoH；劫持 53 端口，代理流量禁用 QUIC。例外：节点域名引导解析与国内 DoH 的备用使用明文 `223.5.5.5` / `119.29.29.29`，`.local` 与常见家用路由器后台交给系统 DNS。默认仅 IPv4（需双栈可叠加 `ipv6-enable` 模块）。
 - **数据清洗**：剔除上游混入国内列表的查 IP 站、海外独立版应用（如 CapCut、iQIYI 国际版、Lark 国际版、国际服游戏）、机场/VPS 站与海外 PT 站；规则冲突或上游异常截断在构建时直接报错拦截。
-- **两种形态**：离线版单文件内置全部规则；在线版内联银行支付、国内核心应用与主流境外服务（约 700 条），3.3 万条大表通过 `DOMAIN-SET` 低内存加载。即使首次启动或远程规则表完全加载失败，日常国内外主流服务仍 100% 按名分流。
-- **形式化验证**：四个版本完全同源构建；静态验证器对全量 10 万+ 域名探针在双 GeoIP 状态下逐一证明「离线版 ≡ 在线版」且「极简版与策略组版的直连/代理边界 100% 一致」。
+- **在线与离线**　在线版内置约 800 条规则，大表从仓库加载。网络不稳定时可选内置全部规则的离线版。
+- **静态验证**　四个版本共享服务定义。构建时用 10 万多个域名探针比较同版本、默认策略、完整规则下的分流方向，另测远程表缺失的场景。
 
 ## 版本
 
 | 版本 | 体积 | 说明 | 链接 |
 | --- | --- | --- | --- |
-| **在线版** · 推荐 | 35 KB | 内存占用最低，规则随仓库更新 | [Online](https://raw.githubusercontent.com/ailuckly/shadowrocket-cn-smart/main/dist/Shadowrocket-CN-Smart-Online.conf) |
-| 在线策略组版 | 46 KB | 另含 27 个策略组，可为 AI、GitHub、流媒体等单独选节点 | [Group-Online](https://raw.githubusercontent.com/ailuckly/shadowrocket-cn-smart/main/dist/Shadowrocket-CN-Smart-Group-Online.conf) |
+| **在线版** · 推荐 | 36 KB | 内存占用最低，规则随仓库更新 | [Online](https://raw.githubusercontent.com/ailuckly/shadowrocket-cn-smart/main/dist/Shadowrocket-CN-Smart-Online.conf) |
+| 在线策略组版 | 48 KB | 另含 27 个策略组，可为 AI、GitHub、流媒体等单独选节点 | [Group-Online](https://raw.githubusercontent.com/ailuckly/shadowrocket-cn-smart/main/dist/Shadowrocket-CN-Smart-Group-Online.conf) |
 | 离线版 | 1.15 MB | 规则全部内置，无远程依赖 | [Offline](https://raw.githubusercontent.com/ailuckly/shadowrocket-cn-smart/main/dist/Shadowrocket-CN-Smart-Offline.conf) |
-| 离线策略组版 | 1.15 MB | 离线 + 27 个策略组 | [Group-Offline](https://raw.githubusercontent.com/ailuckly/shadowrocket-cn-smart/main/dist/Shadowrocket-CN-Smart-Group-Offline.conf) |
+| 离线策略组版 | 1.16 MB | 离线 + 27 个策略组 | [Group-Offline](https://raw.githubusercontent.com/ailuckly/shadowrocket-cn-smart/main/dist/Shadowrocket-CN-Smart-Group-Offline.conf) |
 
 <sub>文件名依次为 `Shadowrocket-CN-Smart-Online.conf`、`Shadowrocket-CN-Smart-Group-Online.conf`、`Shadowrocket-CN-Smart-Offline.conf`、`Shadowrocket-CN-Smart-Group-Offline.conf`。策略组版导入后，除哔哩哔哩默认直连外，其余分组都跟随首页节点。</sub>
 
-## 快速开始
+<details>
+<summary>其他版本的 Safari 导入地址</summary>
 
-1. 导入配置，任选一种方式，导入后点击该配置选择 **使用配置**：
-   - **一键导入**：在 iPhone / iPad 上复制下面对应的一行，粘贴到 Safari 地址栏打开，Shadowrocket 会自动下载该配置。
-   - **手动导入**：复制上表中的链接，在 Shadowrocket **配置 → `+`** 中粘贴下载。
+在线策略组版
 
-   **在线版**（推荐）
+```text
+shadowrocket://config/add/https://raw.githubusercontent.com/ailuckly/shadowrocket-cn-smart/main/dist/Shadowrocket-CN-Smart-Group-Online.conf
+```
 
-   ```text
-   shadowrocket://config/add/https://raw.githubusercontent.com/ailuckly/shadowrocket-cn-smart/main/dist/Shadowrocket-CN-Smart-Online.conf
-   ```
+离线版
 
-   在线策略组版
+```text
+shadowrocket://config/add/https://raw.githubusercontent.com/ailuckly/shadowrocket-cn-smart/main/dist/Shadowrocket-CN-Smart-Offline.conf
+```
 
-   ```text
-   shadowrocket://config/add/https://raw.githubusercontent.com/ailuckly/shadowrocket-cn-smart/main/dist/Shadowrocket-CN-Smart-Group-Online.conf
-   ```
+离线策略组版
 
-   离线版
+```text
+shadowrocket://config/add/https://raw.githubusercontent.com/ailuckly/shadowrocket-cn-smart/main/dist/Shadowrocket-CN-Smart-Group-Offline.conf
+```
 
-   ```text
-   shadowrocket://config/add/https://raw.githubusercontent.com/ailuckly/shadowrocket-cn-smart/main/dist/Shadowrocket-CN-Smart-Offline.conf
-   ```
-
-   离线策略组版
-
-   ```text
-   shadowrocket://config/add/https://raw.githubusercontent.com/ailuckly/shadowrocket-cn-smart/main/dist/Shadowrocket-CN-Smart-Group-Offline.conf
-   ```
-
-   <sub>GitHub 不允许 README 中的 `shadowrocket://` 链接直接点击，所以需要点代码块右上角的复制按钮，再到 Safari 打开。</sub>
-2. 回到首页选择节点，将 **全局路由** 设为 **配置**，然后连接即可。
-
-> [!IMPORTANT]
-> 全局路由必须是 **配置**（配置模式），选「代理」或「直连」会让全部规则失效。
-
-> [!TIP]
-> 打开 **请求日志**，访问 `www.10086.cn` 应显示 `DIRECT`，访问 `www.google.com` 应显示 `PROXY`，即说明分流生效。完整图文步骤见 [导入指南](docs/README.md)。日常微信语音视频、游戏联机、Tailscale / 远程桌面直连请保持默认的 STUN 开启；仅在跨境多账号防浏览器 WebRTC 探测真实 IP 时，才需在设置中手动打开「禁用 STUN」。
+</details>
 
 ## 分流顺序
+
+全局路由选择 **配置模式** 后，按以下顺序匹配。
 
 ```mermaid
 flowchart LR
@@ -119,26 +136,27 @@ flowchart LR
 | [`block-httpdns`](https://raw.githubusercontent.com/ailuckly/shadowrocket-cn-smart/main/modules/block-httpdns.module) | — | 拦截常见第三方 HttpDNS（保留微信 MMTLS），强制遵循标准 DNS 分流 |
 | [`campus-academic-direct`](https://raw.githubusercontent.com/ailuckly/shadowrocket-cn-smart/main/modules/campus-academic-direct.module) | — | 高校校园网 / 研究所机构 IP 直连 IEEE、ScienceDirect、Springer、Nature 等文献库 |
 | [`ipv6-enable`](https://raw.githubusercontent.com/ailuckly/shadowrocket-cn-smart/main/modules/ipv6-enable.module) | — | 为 CERNET2 教育网、双栈网络与原生 IPv6 节点开启 IPv6 双栈支持 |
+| [`tailscale-template`](https://raw.githubusercontent.com/ailuckly/shadowrocket-cn-smart/main/modules/tailscale-template.module) | — | 仅为自己的 MagicDNS 后缀设置直连和系统 DNS，需[本地替换](docs/modules.md#tailscale) |
 | [`corporate-vpn-template`](https://raw.githubusercontent.com/ailuckly/shadowrocket-cn-smart/main/modules/corporate-vpn-template.module) | — | macOS 上与企业 VPN 共存，见[指南](docs/corporate-vpn.md) |
 
 ## 更新日志
 
-### v2.1.0 · 2026-12-15
+### v2.1.0 · 2026-12-16
 
 在线版在 App 中更新配置即可获得；离线版请从上表链接重新下载。
 
-- **四版本 100% 同源边界对齐**：极简版与策略组版现由同一套服务定义生成，消除两套列表手工维护的漂移；`scripts/verify_static.py` 对 10 万+ 域名探针完成形式化校验，确保四版本直连/代理边界完全一致。
-- **在线版冷启动国内金融与日常全覆盖**：内联主要国有及股份制银行、银联/微信/支付宝支付、三大运营商、主流互联网主域与 CDN、国产手机/车机生态、远程桌面（ToDesk/向日葵）及国产大模型，远程规则未就绪时绝不误走代理触发风控。
+- **四版本同源构建**　新增实际旧版规则回归测试，检测远程表全部或部分加载失败时的域名冲突。
+- **在线版首次连接**　内置主要银行、支付、运营商、远程桌面与 AI 域名，自动保留国内主域下需要代理的例外。
 - **细分服务与策略组升级**：新增 `GitHub` 独立策略组（Copilot 流量前置归入 `AI` 组）；`谷歌服务` 补充 `香港节点` 候选；`AI` / `Gemini` 补齐 2025–2026 主流模型与 AI IDE；`Telegram` 补齐官方 IPv6 网段与媒体 CDN；地区组补齐圣何塞、硅谷、首尔、大阪、高雄等常见机房命名。
 - **局域网、Fake-IP 与下载分流细节**：内置 `always-real-ip` 保护本地发现、Captive Portal、NTP、STUN/主机联机、Tailscale `*.ts.net` 与常见家用路由器管理域名（`router.asus.com`、`tplogin.cn`、`miwifi.com` 等交给网关 DNS 直连）；补充 macOS 系统更新与 Steam 国内白山云/边缘云下载 CDN 直连。
 - **上游脏数据深度清洗与防截断保护**：从国内表进一步剔除 `iq.com`、`larksuite.com`、`proximabeta.com` 等锁大陆 IP 的海外版应用及误混入的机场/海外高校/PT 域名；`sync_upstream.py` 增加 `min_entries` 与 20% 骤减熔断保护。
-- **新增两款可选模块**：`campus-academic-direct.module`（校园网直连商业学术数据库下载论文，同时保持 Google Scholar 与 AI 走代理）与 `ipv6-enable.module`（一键开启 IPv6 双栈）；`adblock-dns` 移除深链与淘宝客跳转误杀风险。
+- **新增三个可选模块**　校园网文献直连、IPv6 双栈和 Tailscale 模板。
 
 ### 2026-12-12
 
 在线版在 App 中更新配置即可获得；离线版请从上表链接重新下载。
 
-- **在线版不再依赖远程规则表**：常用境外服务（AI、Google、YouTube、X、Telegram、GitHub 等）与国内常用网站的关键域名直接写入配置。规则表首次没下载到时，这些服务仍按名分流，结果与离线版一致。
+- **在线版减少对远程规则表的依赖**：常用境外服务（AI、Google、YouTube、X、Telegram、GitHub 等）与国内常用网站的关键域名直接写入配置。规则表首次没下载到时，这些服务仍按名分流，结果与离线版一致。
 - **组网工具**：`100.64.0.0/10` 不再排除出隧道，开启 Shadowrocket 时 Tailscale 等设备间流量不再被绕开。
 - **本地开发**：`*.localhost` 指向本机；`.internal`（如 `host.docker.internal`）直连并交给系统 DNS。
 - **地区节点组**：排除「剩余流量」「到期」等信息节点；`Chongqing`、`Helsingborg` 不再误判为香港、新加坡节点；英文名不区分大小写。
@@ -152,6 +170,9 @@ flowchart LR
 模块化构建、四个版本、在线版、26 个策略组与可选模块，详见 [Release 说明](https://github.com/ailuckly/shadowrocket-cn-smart/releases/tag/v2.0.0)。更早版本见 [Releases](https://github.com/ailuckly/shadowrocket-cn-smart/releases)。
 
 ## 已知限制
+
+- 「Gemini可用」按节点名称和 Google 204 连通性筛选候选，无法判断账号、地区权限或对话是否可用。Gemini 默认跟随首页节点。两种策略组版都能在「Gemini」中手动选择美国、新加坡、日本、台湾或韩国节点组。
+- 远程表未加载时，未内置的域名仍依赖 GEOIP。系统 DNS、应用自己的解析方式及 WebRTC 行为需要在设备上核对。
 
 - 未收录的域名由 `GEOIP,CN` 兜底。境外 DoH 按节点位置返回结果，同时有海外 CDN 的国内网站可能走代理，欢迎提 Issue 补充。
 - 需要网页认证的公共 Wi-Fi 可能无法弹出认证页，先暂停 Shadowrocket 完成认证即可。
@@ -178,7 +199,7 @@ flowchart LR
 ```sh
 python3 scripts/build.py                     # 由 config/ 与 data/ 生成 rules/ 与 dist/
 python3 scripts/build.py --check             # 校验生成文件是否最新
-python3 scripts/verify_static.py             # 全量静态语法、DNS 防死锁与 10 万+ 域名一致性验证
+python3 scripts/verify_static.py             # 静态检查 DNS 设置、域名分流与部分规则缺失场景
 python3 -m unittest discover -s tests        # 离线回归测试
 python3 scripts/sync_upstream.py             # 同步上游快照（含骤减熔断保护）
 python3 scripts/build.py --profile host-conf/profile.json   # 生成本机私有配置

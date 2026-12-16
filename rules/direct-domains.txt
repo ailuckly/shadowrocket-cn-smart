@@ -1,4 +1,4 @@
-# Shadowrocket CN Smart v2.1.0 | 2026-12-15 | 国内直连域名 DOMAIN-SET（已清洗境外脏数据与海外独立版应用）
+# Shadowrocket CN Smart v2.1.0 | 2026-12-16 | 国内直连域名 DOMAIN-SET（已清洗境外脏数据与海外独立版应用）
 # 自动生成，请勿手工修改。共 5625 条。
 .00cdn.com
 .0123456789.com

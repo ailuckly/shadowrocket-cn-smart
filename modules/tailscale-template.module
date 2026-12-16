@@ -1,0 +1,13 @@
+#!name=CN Smart Tailscale 私有域名直连（模板）
+#!desc=仅供本地编辑。将下方所有 tailnet.example 替换为自己的 MagicDNS 后缀，确认系统可以解析该后缀再导入。
+#!author=shadowrocket-cn-smart
+
+[General]
+skip-proxy = %APPEND% *.tailnet.example
+always-real-ip = %APPEND% *.tailnet.example
+
+[Rule]
+DOMAIN-SUFFIX,tailnet.example,DIRECT
+
+[Host]
+*.tailnet.example = server:system

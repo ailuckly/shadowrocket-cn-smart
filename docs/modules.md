@@ -12,6 +12,17 @@
 | [`campus-academic-direct`](../modules/campus-academic-direct.module) | 学术库 `DIRECT` | 不需要 | 高校校园网 / 研究所机构 IP 直连 IEEE、ScienceDirect、Springer、Nature 等文献库，Google Scholar 与 AI 仍走代理；离校后关闭即可 |
 | [`ipv6-enable`](../modules/ipv6-enable.module) | `ipv6 = true` | 不需要 | 为 CERNET2 教育网、双栈宽带/5G 或支持原生 IPv6 的代理节点开启双栈；若节点不支持 IPv6 请保持关闭 |
 | [`corporate-vpn-template`](../modules/corporate-vpn-template.module) | 本地模板 | 不需要 | macOS 上与企业 VPN 共存，需先替换占位 IP/域名后本地导入，见[指南](corporate-vpn.md) |
+| [`tailscale-template`](../modules/tailscale-template.module) | 私有域名直连 | 不需要 | 仅限本机替换后导入 |
+
+## Tailscale
+
+1. 在已连接 Tailscale 且启用 MagicDNS 的设备上，确认系统可以解析自己设备的完整域名。
+2. 下载模板，把所有 `tailnet.example` 替换为自己的 MagicDNS 后缀，例如 `example-name.ts.net`。不要包含设备名或前置星号。
+3. 将修改后的文件作为本地模块启用。用自己的设备名检查请求日志，预期为 `DIRECT`。其他用户的 `ts.net` 域名保持原有策略。
+
+在 macOS 的 Split DNS 环境下，如果系统能解析设备名，但模块中的 `server:system` 无法解析，请确认 Tailscale 已连接且 MagicDNS 已启用。可仅将自己私有后缀对应的 `[Host]` 行改为 `*.example-name.ts.net = server:100.100.100.100`（替换示例后缀），再重试。请保留全局 DNS 设置。参见 [Tailscale 本地 DNS 解析器说明](https://tailscale.com/kb/1381/what-is-quad100)。
+
+请勿将编辑后的模块或真实后缀上传到公开仓库。iOS 同时只能启用一个 VPN，此模板不能让两个 VPN 同时运行。
 
 ## 关于 `adblock-mitm`
 

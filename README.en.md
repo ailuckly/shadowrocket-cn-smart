@@ -16,11 +16,42 @@ Domestic direct · Overseas proxied · Overseas DNS encrypted
 
 </div>
 
-<br>
+## Quick start
+
+**[Download the online profile](https://raw.githubusercontent.com/ailuckly/shadowrocket-cn-smart/main/dist/Shadowrocket-CN-Smart-Online.conf)** · [Choose separate nodes for AI and media](https://raw.githubusercontent.com/ailuckly/shadowrocket-cn-smart/main/dist/Shadowrocket-CN-Smart-Group-Online.conf)
+
+Bring your own working node or provider subscription. This repository supplies routing rules only.
+
+1. Copy the full HTTPS address below. In Shadowrocket, open **Config → ＋**, paste it and download.
+2. Tap the downloaded profile and select **Use Config**. Look for the checkmark.
+3. Choose a node on the home screen, set **Global Routing → Config**, then connect.
+
+```text
+https://raw.githubusercontent.com/ailuckly/shadowrocket-cn-smart/main/dist/Shadowrocket-CN-Smart-Online.conf
+```
+
+<details>
+<summary><b>Scan a QR code or open Shadowrocket from Safari</b></summary>
+
+Scan with the iPhone camera from another screen.
+
+<img src="docs/images/import-online.png" alt="Import the online routing profile in Shadowrocket" width="190" height="190">
+
+On the same phone, paste this line into the Safari address bar. If the app does not open, use the HTTPS address under Config.
+
+```text
+shadowrocket://config/add/https://raw.githubusercontent.com/ailuckly/shadowrocket-cn-smart/main/dist/Shadowrocket-CN-Smart-Online.conf
+```
+
+</details>
+
+> **Upgrading from an older profile?** Back up custom changes, then refresh or re-import the entire profile. A remote list refresh alone cannot update router DNS mappings, early download exceptions or policy groups.
+
+In **Request Log**, check that `www.10086.cn` goes to `DIRECT` and `www.google.com` to `PROXY` or its service group.
 
 <div align="center">
 
-| 33,000+ | 4 | 27 | 6 | Weekly |
+| 33,000+ | 4 | 27 | 7 | Weekly |
 | :---: | :---: | :---: | :---: | :---: |
 | cleaned domain rules | editions | policy groups | optional modules | upstream sync |
 
@@ -29,58 +60,42 @@ Domestic direct · Overseas proxied · Overseas DNS encrypted
 ## Features
 
 - **Precise routing**: China-region iCloud, App Store and macOS software updates, Apple Pay, Maps, 21Vianet / Azure China, Windows Update and Steam China download CDNs go direct; global Apple, Microsoft, Google, GitHub and AI services go through the proxy. Home router admin domains, captive portals, STUN/console NAT and mesh VPNs are protected with `always-real-ip`.
-- **DNS leak protection**: overseas domains resolve through DoH sent via the proxy, domestic domains use domestic DoH; port 53 is hijacked and QUIC is blocked for proxied traffic. Exceptions: node hostname bootstrap and the domestic DoH fallback use plain `223.5.5.5` / `119.29.29.29`, and local/router names go to the system resolver. IPv4 only by default (`ipv6 = false`; enable dual-stack via `ipv6-enable.module`).
+- **DNS routing**: overseas domains resolve through DoH sent via the proxy, domestic domains use domestic DoH; port 53 is hijacked and QUIC is blocked for proxied traffic. Exceptions: node hostname bootstrap and the domestic DoH fallback use plain `223.5.5.5` / `119.29.29.29`, and local/router names go to the system resolver. IPv4 only by default (`ipv6 = false`; enable dual-stack via `ipv6-enable.module`).
 - **Cleaned data**: IP-check sites, overseas-only editions of Chinese apps (CapCut, iQIYI Global, Lark Global, global game servers), VPS providers and private trackers wrongly listed as Chinese upstream are removed; rule conflicts or sudden upstream truncations fail the build.
-- **Two forms**: offline editions embed every rule in one file; online editions inline banking, payment, core domestic super-apps and key overseas services (~700 rules) and load the 33k+ bulk lists via `DOMAIN-SET` for minimal memory footprint. Even if all remote lists fail to load on cold start, everyday domestic and overseas services still route accurately by name.
-- **Formally verified**: all four editions compile from a single source of truth; `scripts/verify_static.py` exhaustively proves across 100,000+ domain probes under both GeoIP states that `Offline == Online`, `Group-Offline == Group-Online`, and the `DIRECT` vs `PROXY` boundary matches 100% between Lite and Group editions.
+- **Online and offline** — Online profiles embed about 800 rules and retrieve the large tables separately. Offline profiles include the full lists.
+- **Static checks** compare default routing across all four editions with matching lists and both GeoIP answers. Separate checks cover missing remote tables.
 
 ## Editions
 
 | Edition | Size | Notes |
 | --- | --- | --- |
-| [**Online**](https://raw.githubusercontent.com/ailuckly/shadowrocket-cn-smart/main/dist/Shadowrocket-CN-Smart-Online.conf) · recommended | 35 KB | Lowest memory, rules update with the repository |
-| [Group-Online](https://raw.githubusercontent.com/ailuckly/shadowrocket-cn-smart/main/dist/Shadowrocket-CN-Smart-Group-Online.conf) | 46 KB | Adds 27 policy groups for per-service node selection |
+| [**Online**](https://raw.githubusercontent.com/ailuckly/shadowrocket-cn-smart/main/dist/Shadowrocket-CN-Smart-Online.conf) · recommended | 36 KB | Lowest memory, rules update with the repository |
+| [Group-Online](https://raw.githubusercontent.com/ailuckly/shadowrocket-cn-smart/main/dist/Shadowrocket-CN-Smart-Group-Online.conf) | 48 KB | Adds 27 policy groups for per-service node selection |
 | [Offline](https://raw.githubusercontent.com/ailuckly/shadowrocket-cn-smart/main/dist/Shadowrocket-CN-Smart-Offline.conf) | 1.15 MB | All rules embedded, no remote dependencies |
-| [Group-Offline](https://raw.githubusercontent.com/ailuckly/shadowrocket-cn-smart/main/dist/Shadowrocket-CN-Smart-Group-Offline.conf) | 1.15 MB | Offline plus 27 policy groups |
+| [Group-Offline](https://raw.githubusercontent.com/ailuckly/shadowrocket-cn-smart/main/dist/Shadowrocket-CN-Smart-Group-Offline.conf) | 1.16 MB | Offline plus 27 policy groups |
 
-## Quick start
+<details>
+<summary>Safari links for other editions</summary>
 
-1. Import a profile either way, then tap it and select **Use Config**:
-   - **One-tap import**: on iPhone / iPad, copy the matching line below and open it from the Safari address bar; Shadowrocket downloads the profile.
-   - **Manual import**: copy a link from the table above and paste it under **Config → `+`**.
+Group-Online
 
-   **Online** (recommended)
+```text
+shadowrocket://config/add/https://raw.githubusercontent.com/ailuckly/shadowrocket-cn-smart/main/dist/Shadowrocket-CN-Smart-Group-Online.conf
+```
 
-   ```text
-   shadowrocket://config/add/https://raw.githubusercontent.com/ailuckly/shadowrocket-cn-smart/main/dist/Shadowrocket-CN-Smart-Online.conf
-   ```
+Offline
 
-   Group-Online
+```text
+shadowrocket://config/add/https://raw.githubusercontent.com/ailuckly/shadowrocket-cn-smart/main/dist/Shadowrocket-CN-Smart-Offline.conf
+```
 
-   ```text
-   shadowrocket://config/add/https://raw.githubusercontent.com/ailuckly/shadowrocket-cn-smart/main/dist/Shadowrocket-CN-Smart-Group-Online.conf
-   ```
+Group-Offline
 
-   Offline
+```text
+shadowrocket://config/add/https://raw.githubusercontent.com/ailuckly/shadowrocket-cn-smart/main/dist/Shadowrocket-CN-Smart-Group-Offline.conf
+```
 
-   ```text
-   shadowrocket://config/add/https://raw.githubusercontent.com/ailuckly/shadowrocket-cn-smart/main/dist/Shadowrocket-CN-Smart-Offline.conf
-   ```
-
-   Group-Offline
-
-   ```text
-   shadowrocket://config/add/https://raw.githubusercontent.com/ailuckly/shadowrocket-cn-smart/main/dist/Shadowrocket-CN-Smart-Group-Offline.conf
-   ```
-
-   <sub>GitHub does not allow `shadowrocket://` links to be clicked in a README, so use the copy button on a block and open it from Safari.</sub>
-2. Pick a node on the home screen, set **Global Routing** to **Config**, and connect.
-
-> [!IMPORTANT]
-> Global Routing must be set to **Config**. Choosing Proxy or Direct bypasses every rule.
-
-> [!TIP]
-> Open **Request Log**: `www.10086.cn` should show `DIRECT` and `www.google.com` should show `PROXY`. Keep STUN enabled (default) for WeChat calls, gaming NAT, Tailscale P2P and remote desktop; only enable **Disable STUN** in settings if you specifically need strict browser WebRTC real-IP hiding.
+</details>
 
 ## Routing order
 
@@ -117,26 +132,27 @@ Add them under **Config → Modules → `+`**. Enabled modules survive main prof
 | [`block-httpdns`](https://raw.githubusercontent.com/ailuckly/shadowrocket-cn-smart/main/modules/block-httpdns.module) | — | Blocks third-party HttpDNS (preserves WeChat MMTLS) so apps use standard DNS |
 | [`campus-academic-direct`](https://raw.githubusercontent.com/ailuckly/shadowrocket-cn-smart/main/modules/campus-academic-direct.module) | — | Direct campus/institutional IP access to IEEE, ScienceDirect, Springer, Nature, etc. |
 | [`ipv6-enable`](https://raw.githubusercontent.com/ailuckly/shadowrocket-cn-smart/main/modules/ipv6-enable.module) | — | Enables dual-stack IPv6 for CERNET2 / IPv6-capable proxy nodes |
+| [`tailscale-template`](https://raw.githubusercontent.com/ailuckly/shadowrocket-cn-smart/main/modules/tailscale-template.module) | — | Replace the MagicDNS suffix locally to route only your own tailnet directly. [Instructions](docs/modules.md#tailscale) |
 | [`corporate-vpn-template`](https://raw.githubusercontent.com/ailuckly/shadowrocket-cn-smart/main/modules/corporate-vpn-template.module) | — | Coexist with a corporate VPN on macOS |
 
 ## Changelog
 
-### v2.1.0 · 2026-12-15
+### v2.1.0 · 2026-12-16
 
 Online editions pick this up when you update the profile in the app; re-download offline editions from the links above.
 
-- **100% single-source parity across all 4 editions**: Lite and Group editions now compile from the same service definitions; `scripts/verify_static.py` exhaustively verifies 100,000+ domain probes across all 4 editions and both GeoIP states with zero `DIRECT` vs `PROXY` drift.
-- **Cold-start banking & domestic super-app protection**: major Chinese banks, UnionPay/Alipay/WeChat Pay, telecom carriers, domestic super-apps/CDNs, phone & EV ecosystems, domestic remote desktops (ToDesk/Sunlogin) and domestic LLMs are inlined by name so Online cold starts never leak domestic logins through overseas proxies.
+- **Shared rules** across all editions, with regression checks for older profiles and partial downloads.
+- **Cold starts** now include major banks, payments, remote desktop and AI domains, with proxy exceptions under domestic suffixes.
 - **Policy groups & 2025–2026 AI/Dev coverage**: added a dedicated `GitHub` group (keeping Copilot routed via `AI`); added `香港节点` to `谷歌服务`; expanded `AI`, `Gemini`, `Telegram` (including official IPv6 CIDRs), `TikTok` (CapCut/Lemon8) and `游戏平台` (HoYoverse/Kuro Global/Level Infinite); added San Jose, Silicon Valley, Seoul, Osaka and Kaohsiung datacenter names to region regexes.
 - **Fake-IP, LAN router & download CDN polish**: added baseline `always-real-ip` covering LAN, captive portals, NTP, STUN/console NAT, Tailscale `*.ts.net` and common home router admin domains (`router.asus.com`, `tplogin.cn`, `miwifi.com`, etc. via `server:system`); added macOS update and Steam China download CDNs to direct exceptions.
 - **Deeper upstream cleaning & shrink circuit-breaker**: excluded overseas-only app variants (`iq.com`, `larksuite.com`, `proximabeta.com`, etc.) and misclassified entries from `cn-lite`; added `min_entries` and >20% shrink protection to `sync_upstream.py`.
-- **Two new optional modules**: `campus-academic-direct.module` (campus IP direct access to commercial academic publishers while keeping Google Scholar & AI proxied) and `ipv6-enable.module`.
+- **Three optional modules** add academic campus access, IPv6 and a Tailscale template.
 
 ### 2026-12-12
 
 Online editions pick this up when you update the profile in the app; re-download offline editions from the links above.
 
-- **Online editions no longer depend on remote lists**: key domains of common overseas services (AI, Google, YouTube, X, Telegram, GitHub…) and common Chinese sites are written into the profile. If the remote lists fail to download, those services are still routed by name, the same as the offline editions.
+- **Reduced reliance on remote lists**: key domains of common overseas services (AI, Google, YouTube, X, Telegram, GitHub…) and common Chinese sites are written into the profile. If the remote lists fail to download, those services are still routed by name, the same as the offline editions.
 - **Mesh VPNs**: `100.64.0.0/10` stays inside the tunnel, so Tailscale and similar traffic is no longer bypassed while Shadowrocket is on.
 - **Local development**: `*.localhost` points to this device; `.internal` (e.g. `host.docker.internal`) goes direct via system DNS.
 - **Region groups**: info entries such as remaining traffic or expiry dates are skipped; `Chongqing` and `Helsingborg` no longer match Hong Kong or Singapore; English names match in any case.
@@ -150,6 +166,9 @@ Online editions pick this up when you update the profile in the app; re-download
 Modular build, four editions, online editions, 26 policy groups and optional modules. See the [release notes](https://github.com/ailuckly/shadowrocket-cn-smart/releases/tag/v2.0.0) and earlier [Releases](https://github.com/ailuckly/shadowrocket-cn-smart/releases).
 
 ## Known limitations
+
+- The Gemini fallback group checks node names and Google 204 connectivity only. It cannot verify regional eligibility, account access or chat responses. Gemini follows the home-screen node by default. In either Group edition, you can select the US, Singapore, Japan, Taiwan or South Korea group manually.
+- Without the remote lists, names outside the embedded rules fall back to GeoIP. Verify DNS and WebRTC behavior on your device.
 
 - Unlisted domains fall back to `GEOIP,CN`. Because DoH answers reflect the node's location, Chinese sites that also have overseas CDNs may be proxied. Issues are welcome.
 - Captive-portal Wi-Fi may not show its login page; pause Shadowrocket, sign in, then reconnect.

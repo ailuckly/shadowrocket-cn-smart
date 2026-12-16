@@ -410,11 +410,12 @@ class ConfigV2Tests(unittest.TestCase):
         ip_checks = {
             "Telegram": [
                 "149.154.167.50",
-                "95.161.64.10",
+                "91.105.192.10",
                 "2001:67c:4e8::1",
                 "2001:b28:f23d::1",
                 "2a0a:f280::1",
             ],
+            "PROXY": ["95.161.64.10"],
             "DIRECT": ["100.64.0.1", "192.168.1.1", "fc00::1", "fe80::1"],
         }
         for pol, ips in ip_checks.items():
@@ -446,6 +447,10 @@ class ConfigV2Tests(unittest.TestCase):
                 ["HK 01", "HKG-01", "香港 01", "Hong Kong", "hongkong 2", "US 剩余流量 10G", "RUS 01", "hk-01 us", "Helsingborg SE", "US Traffic 50G"],
             ),
         }
+        for name, pattern in groups.items():
+            for label in ("HK 流量已用 10GB", "流量: 10GB/100GB", "SG 01 | 流量总计 100G",
+                          "SG-Expired 2026-10-01", "US Expiry Date", "JP 已失效", "台湾 可用余额"):
+                self.assertIsNone(pattern.search(label), (name, label))
         for group, (good, bad) in cases.items():
             for n in good:
                 with self.subTest(group=group, node=n):
@@ -463,6 +468,7 @@ class ConfigV2Tests(unittest.TestCase):
             "campus-academic-direct.module",
             "corporate-vpn-template.module",
             "ipv6-enable.module",
+            "tailscale-template.module",
         }
         found = {p.name for p in modules_dir.glob("*.module")}
         self.assertEqual(found, expected_modules)

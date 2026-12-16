@@ -127,6 +127,13 @@ DOMAIN-SUFFIX,wetvinfo.com,PROXY
 DOMAIN-SUFFIX,larksuite.com,PROXY
 DOMAIN-SUFFIX,larksuitecdn.com,PROXY
 DOMAIN-SUFFIX,voovmeeting.com,PROXY
+DOMAIN-SUFFIX,aliexpress.com,PROXY
+DOMAIN-SUFFIX,aliexpress.ru,PROXY
+DOMAIN-SUFFIX,lazada.com,PROXY
+DOMAIN-SUFFIX,trip.com,PROXY
+DOMAIN-SUFFIX,tripcdn.com,PROXY
+DOMAIN-SUFFIX,byteintl.net,PROXY
+DOMAIN-SUFFIX,ibytedapm.com,PROXY
 
 # 出口与 DNS 泄露检测站显式走 PROXY
 DOMAIN-SUFFIX,browserleaks.com,PROXY
@@ -136,6 +143,10 @@ DOMAIN-SUFFIX,dnsleak.com,PROXY
 DOMAIN-SUFFIX,ipleak.net,PROXY
 DOMAIN-SUFFIX,whoer.net,PROXY
 DOMAIN-SUFFIX,ip.sb,PROXY
+DOMAIN-SUFFIX,ip.la,PROXY
+DOMAIN-SUFFIX,myip.la,PROXY
+DOMAIN-SUFFIX,whatismyip.com,PROXY
+DOMAIN,ip.istatmenus.app,PROXY
 DOMAIN-SUFFIX,ipinfo.io,PROXY
 DOMAIN-SUFFIX,ipapi.co,PROXY
 DOMAIN-SUFFIX,ifconfig.me,PROXY

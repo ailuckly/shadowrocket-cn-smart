@@ -7,6 +7,7 @@ Run this after pushing to confirm every published copy exists and matches byte-f
 
     python3 scripts/check_remote.py               # check against the configured branch
     python3 scripts/check_remote.py --ref my-branch   # check a pushed branch before merging
+    python3 scripts/check_remote.py --availability-only   # live links for a historical release
 
 Needs network access; not part of the offline test suite.
 """
@@ -75,7 +76,7 @@ def fetch(url: str) -> bytes | None:
         raise
 
 
-def check(root: Path, repo: str, branch: str, ref: str, fetch=fetch) -> list[str]:
+def check(root: Path, repo: str, branch: str, ref: str, fetch=fetch, *, check_content=True) -> list[str]:
     rule_urls = remote_rule_urls(root)
     prefix = f"https://raw.githubusercontent.com/{repo}/{branch}/"
     has_valid_ruleset = any(u.startswith(prefix) and len(u) > len(prefix) for _, u in rule_urls)
@@ -86,14 +87,18 @@ def check(root: Path, repo: str, branch: str, ref: str, fetch=fetch) -> list[str
     for rel in paths:
         local = root / rel
         url = f"https://raw.githubusercontent.com/{repo}/{ref}/{rel}"
-        remote = fetch(url)
+        try:
+            remote = fetch(url)
+        except (urllib.error.URLError, TimeoutError) as error:
+            problems.append(f"unable to fetch {rel}: {error}")
+            continue
         if remote is None:
             problems.append(f"404: {rel}")
         elif not local.exists():
             problems.append(f"no local file: {rel}")
         elif not remote.strip():
             problems.append(f"empty remote file: {rel}")
-        elif remote != local.read_bytes():
+        elif check_content and remote != local.read_bytes():
             problems.append(f"differs from local: {rel}")
     return problems
 
@@ -101,17 +106,20 @@ def check(root: Path, repo: str, branch: str, ref: str, fetch=fetch) -> list[str
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--ref", help="Branch, tag or commit to fetch instead of the configured branch")
+    parser.add_argument("--availability-only", action="store_true",
+                        help="Require nonempty downloads but allow newer remote content")
     args = parser.parse_args()
     manifest = json.loads((ROOT / "config/sources.json").read_text(encoding="utf-8"))
     repo, branch = manifest["project_repo"], manifest["project_branch"]
     ref = args.ref or branch
     paths, _ = referenced_paths(ROOT, repo, branch)
-    problems = check(ROOT, repo, branch, ref)
+    problems = check(ROOT, repo, branch, ref, check_content=not args.availability_only)
     if problems:
         print(f"{len(problems)} problem(s) with the {len(paths)} remote files at {ref}:", file=sys.stderr)
         print("  " + "\n  ".join(problems), file=sys.stderr)
         return 1
-    print(f"All {len(paths)} remote files at {ref} exist and match local copies.")
+    result = "are available and nonempty" if args.availability_only else "match local copies"
+    print(f"All {len(paths)} remote files at {ref} {result}.")
     return 0
 
 

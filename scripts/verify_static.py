@@ -1,20 +1,10 @@
 #!/usr/bin/env python3
-"""Exhaustive static verifier & formal equivalence checker for Shadowrocket CN Smart.
+"""Static checks for Shadowrocket CN Smart.
 
-Validates:
-1. Reproducible build artifacts (dist/ and rules/ match config/ + data/ byte-for-byte).
-2. Strict Shadowrocket parser grammar across all generated .conf, rulesets, and .module files
-   (sections, General flags, DoH & bootstrap deadlock freedom, Proxy Group regex/comma/cycle
-   safety, IPv4 vs IPv6 CIDR families, mandatory no-resolve, MITM safety).
-3. Exhaustive 70,000+ domain formal routing equivalence (all upstream + curated domains and
-   www.* subdomains under both CN and non-CN GeoIP answers):
-   - Offline == Online (100% exact policy parity)
-   - Group-Offline == Group-Online (100% exact policy parity)
-   - Lite DIRECT/PROXY boundary == Group DIRECT/PROXY boundary (100% direction parity)
-4. Cold-start (remote-missing) resilience for Online editions across Mainland China banking,
-   payment, super-apps, phone ecosystems, captive portals, home routers, and overseas AI/dev/media.
-5. Public/private isolation (zero local filesystem paths, credentials, or private overlay leaks;
-   optional read-only --profile-compat check that proves 0 bytes touched on disk).
+Compare generated files, DNS settings, modules, and first-match routing on
+a domain corpus with both GeoIP answers. Missing-list checks distinguish
+an undecided name from an explicit route that contradicts the full profile.
+Use --profile-compat to check a private overlay without writing it.
 """
 from __future__ import annotations
 
@@ -259,6 +249,25 @@ COLD_START_MUST_PROXY = [
     "huggingface.co",
     # Google, GitHub, Dev & Academic
     "www.google.com",
+    "www.google.com.hk",
+    "www.google.com.tw",
+    "www.google.co.jp",
+    "www.google.com.sg",
+    "gemini.google",
+    "kimi.ai",
+    "coze.email",
+    "trae.guru",
+    "whatismyip.com",
+    "ip.la",
+    "myip.la",
+    "trip.com",
+    "aliexpress.com",
+    "ru.ccb.com",
+    "hk.chinamobile.com",
+    "c.mi.com",
+    "shortconn.im.qcloud.com",
+    "gitlab-assets.oss-cn-hongkong.aliyuncs.com",
+    "licdn.cn.cdn20.com",
     "www.google.cn",
     "googleapis.cn",
     "gstatic.cn",
@@ -709,6 +718,13 @@ def validate_modules(
         for line in secs.get("[Host]", []):
             if " = " not in line:
                 raise ValueError(f"{mod.name}: malformed [Host] line {line!r}")
+            host, target = line.split(" = ", 1)
+            validate_domain_syntax(host.removeprefix("*."), f"{mod.name} [Host]")
+            if target != "server:system":
+                try:
+                    ipaddress.ip_address(target.removeprefix("server:"))
+                except ValueError as error:
+                    raise ValueError(f"{mod.name}: invalid [Host] target {target!r}") from error
         for line in secs.get("[Rule]", []):
             parts = build._split_top_level(line)
             kind = parts[0]
@@ -785,7 +801,15 @@ def collect_exhaustive_domain_corpus(root: Path, outputs: dict[Path, str]) -> li
             if "." in d:
                 domains.add(f"www.{d}")
     for path, content in outputs.items():
-        if path.suffix in {".txt", ".list"}:
+        if path.suffix == ".conf":
+            rules = parse_sections(
+                content, allowed_sections=VALID_CONF_SECTIONS, label=path.name
+            )["[Rule]"]
+            for kind, domain in build._domain_rules(rules):
+                domains.add(domain)
+                # Probe below exact host exceptions too, to catch accidental broadening.
+                domains.add(f"probe.{domain}")
+        elif path.suffix in {".txt", ".list"}:
             for raw in content.splitlines():
                 s = raw.strip()
                 if not s or s.startswith("#"):
@@ -910,7 +934,7 @@ def run_all_checks(root: Path = ROOT, profile_compat: Path | None = None) -> dic
 
     # 2. Full Shadowrocket AST validation across all 4 editions + modules
     routers: dict[str, IndexedRouter] = {}
-    cold_routers: dict[str, IndexedRouter] = {}
+    degraded: dict[str, tuple[str, IndexedRouter]] = {}
     offline_expanded: list[list[str]] | None = None
     for name in EDITIONS:
         text = outputs[root / "dist" / name]
@@ -922,14 +946,25 @@ def run_all_checks(root: Path = ROOT, profile_compat: Path | None = None) -> dic
             offline_expanded = expanded
         routers[name] = IndexedRouter(expanded, name)
         if is_online:
-            cold_exp = expand_edition_rules(
-                secs["[Rule]"], outputs, repo, branch, skip_remote=True
-            )
-            cold_routers[name] = IndexedRouter(cold_exp, f"{name}(remote-missing)")
+            # Exercise partial downloads too. In particular the direct table can be
+            # cached while the proxy table failed to load.
+            for missing in ("all", "proxy-domains.txt", "direct-domains.txt", "services"):
+                label = f"{name} (missing {missing})"
+                remaining = [
+                    l for l in secs["[Rule]"]
+                    if not (
+                        (missing == "services" and l.startswith("RULE-SET,"))
+                        or (l.startswith("DOMAIN-SET,") and f"/{missing}," in l)
+                    )
+                ]
+                partial = expand_edition_rules(
+                    remaining, outputs, repo, branch, skip_remote=missing == "all"
+                )
+                degraded[label] = (name, IndexedRouter(partial, label))
 
     module_count = validate_modules(root, base_offline_rules=offline_expanded)
 
-    # 3. Exhaustive 100,000+ domain formal equivalence & direction parity
+    # 3. Compare name decisions and both GeoIP outcomes.
     corpus = collect_exhaustive_domain_corpus(root, outputs)
     off_r = routers["Shadowrocket-CN-Smart-Offline.conf"]
     on_r = routers["Shadowrocket-CN-Smart-Online.conf"]
@@ -939,6 +974,12 @@ def run_all_checks(root: Path = ROOT, profile_compat: Path | None = None) -> dic
     domestic_group_exits = {"DIRECT"} | set(build.DOMESTIC_SERVICE_GROUPS)
 
     for domain in corpus:
+        for label, (name, partial) in degraded.items():
+            # A name match is independent of GeoIP. An unlisted name may fall
+            # through to GEOIP, but it must never acquire the opposite policy.
+            policy, named = partial.route_domain(domain, is_cn_ip=False)
+            if named and (policy, True) != routers[name].route_domain(domain, is_cn_ip=False):
+                raise ValueError(f"{label}: conflicting name policy for {domain}: {policy}")
         for is_cn in (False, True):
             p_off, n_off = off_r.route_domain(domain, is_cn_ip=is_cn)
             p_on, n_on = on_r.route_domain(domain, is_cn_ip=is_cn)
@@ -972,7 +1013,7 @@ def run_all_checks(root: Path = ROOT, profile_compat: Path | None = None) -> dic
         ("fc00::1", True),
         ("fe80::1", True),
         ("149.154.167.50", False),
-        ("95.161.64.10", False),
+        ("91.105.192.10", False),
         ("2001:67c:4e8::1", False),
         ("2001:b28:f23d::1", False),
         ("2a0a:f280::1", False),
@@ -985,51 +1026,10 @@ def run_all_checks(root: Path = ROOT, profile_compat: Path | None = None) -> dic
             if not expect_direct and pol in domestic_group_exits:
                 raise ValueError(f"{name}: expected {ip_str} -> proxied, got {pol}")
 
-    # 4. Essential Mainland China & Overseas corpus verification across:
-    #    (a) all 4 full production routers (catches any Section 4 upstream PROXY hijack of Section 5 CN domains)
-    #    (b) cold-start (remote-missing) Online routers
-    #    (c) minimal legacy Online.conf router that ONLY has inline carve-outs covered by a
-    #        broader suffix in proxy-domains.txt, proving direct-domains.txt itself retains
-    #        .alidns.com, .doh.pub, .steamserver.net, .st.dl.*, router domains, .localhost, etc.
-    proxy_set_suffixes = {
-        s[1:]
-        for s in outputs[root / "rules/proxy-domains.txt"].splitlines()
-        if s.startswith(".")
-    }
-
-    def covered_by_proxy_set(rule_line: str) -> bool:
-        parts = rule_line.split(",")
-        if parts[0] not in {"DOMAIN", "DOMAIN-SUFFIX"}:
-            return False
-        labels = parts[1].split(".")
-        return any(".".join(labels[i:]) in proxy_set_suffixes for i in range(len(labels)))
-
-    carveout_direct_rules = [
-        l
-        for p in ("config/rules/01-lan.list", "config/rules/02-direct-exceptions.list")
-        for l in (root / p).read_text(encoding="utf-8").splitlines()
-        if l.strip() and not l.startswith("#") and covered_by_proxy_set(l.strip())
+    # Historical configurations are frozen separately in tests/fixtures.
+    all_checked_routers = list(routers.items()) + [
+        (label, r) for label, (_, r) in degraded.items()
     ]
-    raw_base = f"https://raw.githubusercontent.com/{repo}/{branch}/rules"
-    legacy_online_lines = (
-        carveout_direct_rules
-        + [
-            f"DOMAIN-SET,{raw_base}/proxy-domains.txt,PROXY",
-            f"DOMAIN-SET,{raw_base}/direct-domains.txt,DIRECT",
-            "GEOIP,CN,DIRECT",
-            "FINAL,PROXY",
-        ]
-    )
-    legacy_router = IndexedRouter(
-        expand_edition_rules(legacy_online_lines, outputs, repo, branch),
-        "Legacy-Online-Compat",
-    )
-
-    all_checked_routers = (
-        list(routers.items())
-        + [(f"{k}(cold-start)", v) for k, v in cold_routers.items()]
-        + [("Legacy-Online-Compat", legacy_router)]
-    )
     for router_label, r in all_checked_routers:
         for domain in COLD_START_MUST_DIRECT:
             for is_cn in (False, True):
@@ -1056,6 +1056,7 @@ def run_all_checks(root: Path = ROOT, profile_compat: Path | None = None) -> dic
 
     return {
         "editions": len(EDITIONS),
+        "degraded": len(degraded),
         "modules": module_count,
         "domains_verified": len(corpus),
         "cold_start_probes": len(COLD_START_MUST_DIRECT) + len(COLD_START_MUST_PROXY),
@@ -1076,8 +1077,9 @@ def main() -> int:
         "Static verification PASSED:\n"
         f"  - Editions AST & DNS verified : {stats['editions']}\n"
         f"  - Optional modules verified   : {stats['modules']}\n"
-        f"  - Domains formally verified   : {stats['domains_verified']:,} (x 4 editions x 2 GeoIP states)\n"
+        f"  - Domain probes compared      : {stats['domains_verified']:,} (x 4 editions x 2 GeoIP states)\n"
         f"  - Cold-start probes verified  : {stats['cold_start_probes']}\n"
+        f"  - Missing-list scenarios      : {stats['degraded']}\n"
         f"  - Repo files leak-scanned     : {stats['files_scanned_for_leaks']}"
         + (f"\n  - Private profile compat      : OK (read-only)" if args.profile_compat else "")
     )
