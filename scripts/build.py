@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import ipaddress
 import json
 from pathlib import Path
 import re
@@ -14,17 +15,8 @@ DATA_DIR = ROOT / "data"
 RULES_DIR = ROOT / "rules"
 DIST_DIR = ROOT / "dist"
 
-BOOTSTRAP_PROXY_RULES = [
-    "DOMAIN-SUFFIX,github.com,PROXY",
-    "DOMAIN-SUFFIX,githubusercontent.com,PROXY",
-    "DOMAIN-SUFFIX,githubassets.com,PROXY",
-    "DOMAIN-SUFFIX,browserleaks.com,PROXY",
-    "DOMAIN-SUFFIX,browserleaks.org,PROXY",
-    "DOMAIN-SUFFIX,dnsleaktest.com,PROXY",
-    "DOMAIN-SUFFIX,dnsleak.com,PROXY",
-    "DOMAIN-SUFFIX,ipleak.net,PROXY",
-    "DOMAIN-SUFFIX,whoer.net,PROXY",
-]
+# Service groups in services.json whose default exit is domestic DIRECT rather than PROXY.
+DOMESTIC_SERVICE_GROUPS = frozenset({"哔哩哔哩"})
 
 
 def domain_rule(value: str, policy: str) -> str:
@@ -82,6 +74,20 @@ def authoritative_direct_suffixes(lines: list[str]) -> set[str]:
     return suffixes
 
 
+def authoritative_overlay_targets(lines: list[str]) -> tuple[set[str], set[str]]:
+    """Exact and suffix targets declared in a private profile's top_rules layer (#0)."""
+    exacts: set[str] = set()
+    suffixes: set[str] = set()
+    for line in lines:
+        parts = line.strip().split(",")
+        if len(parts) >= 3:
+            if parts[0] == "DOMAIN":
+                exacts.add(parts[1])
+            elif parts[0] == "DOMAIN-SUFFIX":
+                suffixes.add(parts[1])
+    return exacts, suffixes
+
+
 def _may_match_domain_request(line: str) -> bool:
     """Whether a non DOMAIN/DOMAIN-SUFFIX rule line could decide a domain request."""
     stripped = line.strip()
@@ -96,14 +102,16 @@ def _may_match_domain_request(line: str) -> bool:
 def collapse_duplicate_targets(
     lines: list[str],
     authoritative_suffixes=frozenset(),
+    authoritative_exacts=frozenset(),
+    authoritative_ip_rules=frozenset(),
     allow_cross_policy_drop: bool = False,
     curated=frozenset(),
 ) -> list[str]:
-    """Drop rules already matched by an earlier exact or suffix rule.
+    """Drop rules already matched by an earlier exact, suffix or network rule.
 
     For standard two-policy builds (allow_cross_policy_drop=False), a narrower rule
     with a different policy under an earlier suffix raises ValueError unless that
-    earlier suffix is an explicit direct exception.
+    earlier suffix is an explicit direct exception or top-level profile override.
     A hand-written rule (in `curated`) that repeats an earlier name with another
     policy also raises: it would never take effect. Same-name overlaps between the
     bulk upstream tables are expected and the earlier table wins silently.
@@ -114,27 +122,33 @@ def collapse_duplicate_targets(
     exacts = {}
     exact_pos = {}
     suffixes = {}
+    ip_seen = {}
     conflicts = []
     seen = 0
     # Index in `kept` of the last rule this pass cannot see into that may still
     # match a domain request (keyword, DOMAIN-SET/RULE-SET, GEOIP, logic rules...).
     last_opaque = -1
 
-    def tolerated(earlier_policy: str, policy: str, suffix: str | None) -> bool:
-        # A later rule with another policy is only dropped silently when that is
-        # declared: multi-group builds, or an explicit direct exception suffix.
+    def tolerated(
+        earlier_policy: str,
+        policy: str,
+        suffix: str | None,
+        exact_name: str | None = None,
+    ) -> bool:
         return (
             earlier_policy == policy
             or allow_cross_policy_drop
             or (suffix is not None and suffix in authoritative_suffixes)
+            or (exact_name is not None and exact_name in authoritative_exacts)
         )
 
     def unreachable(name: str, policy: str, rule: str, kind: str) -> bool:
         cover = _earliest_cover(name, suffixes)
         if kind == "DOMAIN" and name in exacts:
             earlier = exacts[name]
-            # An authoritative suffix covering the name also explains the duplicate.
-            if rule in curated and not tolerated(earlier, policy, cover[1] if cover else None):
+            if rule in curated and not tolerated(
+                earlier, policy, cover[1] if cover else None, exact_name=name
+            ):
                 conflicts.append(f"{rule} duplicates DOMAIN,{name},{earlier}")
             return True
         if cover is None:
@@ -149,6 +163,27 @@ def collapse_duplicate_targets(
         return True
 
     for line in lines:
+        if line.startswith(("IP-CIDR,", "IP-CIDR6,")):
+            parts = line.split(",")
+            net = ipaddress.ip_network(parts[1], strict=False)
+            if (parts[0] == "IP-CIDR") != (net.version == 4):
+                raise ValueError(f"CIDR family mismatch: {line}")
+            # First match wins. A narrower exception BEFORE a wider network is valid.
+            previous = next(
+                (rule for earlier, rule in ip_seen.items()
+                 if earlier.version == net.version and net.subnet_of(earlier)),
+                None,
+            )
+            if previous is not None:
+                # Allow an explicit private override only after top_rules itself passed validation.
+                if previous not in authoritative_ip_rules and previous.split(",")[2:] != parts[2:]:
+                    raise ValueError(f"Conflicting IP rules: {previous} vs {line}")
+                continue
+            ip_seen[net] = line
+            if _may_match_domain_request(line):
+                last_opaque = len(kept)
+            kept.append(line)
+            continue
         if not line.startswith(("DOMAIN,", "DOMAIN-SUFFIX,")):
             if _may_match_domain_request(line):
                 last_opaque = len(kept)
@@ -158,9 +193,6 @@ def collapse_duplicate_targets(
         if kind == "DOMAIN-SUFFIX":
             if unreachable(name, policy, line, kind):
                 continue
-            # The suffix makes an earlier same-policy exact rule redundant only if
-            # nothing in between could have claimed that name first; otherwise
-            # dropping the exact rule would move its match below that rule.
             if exacts.get(name) == policy and exact_pos[name] > last_opaque:
                 kept[exact_pos[name]] = None
                 del exacts[name]
@@ -185,6 +217,10 @@ def load_upstream_groups(manifest: dict, filters: dict) -> dict[str, list[str]]:
     proxy_cn_keep = set(filters["proxy_cn_keep"])
     direct_excluded = set(filters["direct_excluded_domains"])
 
+    def is_direct_excluded(domain: str) -> bool:
+        parts = domain.split(".")
+        return any(".".join(parts[i:]) in direct_excluded for i in range(len(parts)))
+
     groups = {"PROXY": set(), "DIRECT": set()}
     for source in manifest["files"]:
         name = source["name"]
@@ -198,6 +234,11 @@ def load_upstream_groups(manifest: dict, filters: dict) -> dict[str, list[str]]:
         values = raw.decode("utf-8").splitlines()
         if not values:
             raise ValueError(f"Empty source: {name}")
+        min_entries = source.get("min_entries", 1)
+        if len(values) < min_entries:
+            raise ValueError(
+                f"Source {name} has only {len(values)} entries (< min_entries={min_entries})"
+            )
         for value in values:
             rule = domain_rule(value, source["policy"])
             label = value[2:] if value.startswith("+.") else value
@@ -208,7 +249,7 @@ def load_upstream_groups(manifest: dict, filters: dict) -> dict[str, list[str]]:
                 and label not in direct_single
             ):
                 continue
-            if source["policy"] == "DIRECT" and label in direct_excluded:
+            if source["policy"] == "DIRECT" and is_direct_excluded(label):
                 continue
             if (
                 name in {"apple", "microsoft"}
@@ -282,19 +323,31 @@ def pinned_name_rules(candidates: list[str], reference_lines: list[str]) -> list
     return pinned
 
 
-def expand_service_rules(services: list[dict]) -> list[str]:
-    lines = ["# 3. 细分服务策略组（内置；位于第 2 段中国区直连例外之后）。"]
+def service_policy_for_edition(group_policy: str, *, with_groups: bool) -> str:
+    """Resolve a services.json policy to its Group or Lite target policy."""
+    if with_groups:
+        return group_policy
+    if group_policy == "DIRECT" or group_policy in DOMESTIC_SERVICE_GROUPS:
+        return "DIRECT"
+    return "PROXY"
+
+
+def expand_service_rules(services: list[dict], *, with_groups: bool = True) -> list[str]:
+    heading = (
+        "# 3a. 细分服务策略组（内置；位于第 2 段中国区直连例外之后）。"
+        if with_groups
+        else "# 3a. 核心细分服务规则（与策略组版同源生成，确保四版本分流边界 100% 一致）。"
+    )
+    lines = [heading]
     for svc in services:
         lines.append(f"# {svc['comment']}")
-        policy = svc["policy"]
+        policy = service_policy_for_edition(svc["policy"], with_groups=with_groups)
         for entry in svc["rules"]:
             parts = entry.split(",")
             if parts[0] in {"IP-CIDR", "IP-CIDR6"} and parts[-1] == "no-resolve":
                 lines.append(f"{parts[0]},{parts[1]},{policy},no-resolve")
             else:
                 lines.append(f"{entry},{policy}")
-    lines.append("# GitHub 与出口泄露检测站显式走 PROXY")
-    lines.extend(BOOTSTRAP_PROXY_RULES)
     return lines
 
 
@@ -339,30 +392,72 @@ def prune_domain_set(
     return kept
 
 
-def build_ruleset_files(
-    manifest: dict,
+def _curated_domain_rules_as_policy(lines: list[str], target_policy: str) -> list[str]:
+    """Extract DOMAIN / DOMAIN-SUFFIX rules normalized to `target_policy`."""
+    out = []
+    for raw in lines:
+        s = raw.strip()
+        if not s or s.startswith("#"):
+            continue
+        parts = s.split(",")
+        if parts[0] in {"DOMAIN", "DOMAIN-SUFFIX"} and len(parts) >= 2:
+            out.append(f"{parts[0]},{parts[1]},{target_policy}")
+    return out
+
+
+def build_domain_sets(
     upstream: dict[str, list[str]],
     services: list[dict],
     lan_lines: list[str],
     direct_exc_lines: list[str],
+    proxy_core_lines: list[str],
     direct_extra_lines: list[str],
+) -> dict[str, list[str]]:
+    """Share the same pruned sets between the public build and private overlays."""
+    curated_proxy = list(_curated_domain_rules_as_policy(proxy_core_lines, "PROXY"))
+    curated_direct = list(
+        _curated_domain_rules_as_policy(
+            lan_lines + direct_exc_lines + direct_extra_lines, "DIRECT"
+        )
+    )
+    for svc in services:
+        is_domestic = svc["policy"] == "DIRECT" or svc["policy"] in DOMESTIC_SERVICE_GROUPS
+        pol = "DIRECT" if is_domestic else "PROXY"
+        target_bucket = curated_direct if is_domestic else curated_proxy
+        target_bucket.extend(_curated_domain_rules_as_policy(svc["rules"], pol))
+
+    before_proxy = _domain_rules(lan_lines + direct_exc_lines)
+    proxy_candidates = sorted(set(upstream["PROXY"]) | set(curated_proxy))
+    proxy_rules = prune_domain_set(proxy_candidates, before_proxy)
+
+    # Prune direct-domains.txt only against proxy_rules (which sits above it in Online.conf),
+    # keeping 01-lan, 02-direct-exceptions (.alidns.com, .doh.pub, .steamserver.net, .st.dl.*)
+    # and 04-direct-extra inside direct-domains.txt for cross-version Online compatibility.
+    before_direct = _domain_rules(proxy_rules)
+    direct_candidates = sorted(set(upstream["DIRECT"]) | set(curated_direct))
+    direct_rules = prune_domain_set(direct_candidates, before_direct)
+    return {"PROXY": proxy_rules, "DIRECT": direct_rules}
+
+
+def proxy_exceptions(sets: dict[str, list[str]], direct_extra: list[str]) -> list[str]:
+    """Keep narrow PROXY exceptions even if only the DIRECT list is available.
+
+    The inline domestic rules may include a target that was removed from the
+    remote DIRECT table during pruning. Check both sources of direct matches.
+    """
+    direct = name_router(sets["DIRECT"] + direct_extra)
+    return [rule for rule in sets["PROXY"] if direct(rule.split(",")[1]) == "DIRECT"]
+
+
+def build_ruleset_files(
+    manifest: dict, pruned: dict[str, list[str]], services: list[dict],
 ) -> dict[Path, str]:
-    """Generate rules/ artifacts used by Git Online (DOMAIN-SET / RULE-SET) configs."""
     version = manifest["version"]
     date = manifest["date"]
     outputs: dict[Path, str] = {}
-
-    # Online order: LAN → direct exceptions → (core/services) → PROXY set → direct extra → DIRECT set.
-    before_proxy = _domain_rules(lan_lines + direct_exc_lines)
-    proxy_rules = prune_domain_set(upstream["PROXY"], before_proxy)
-    before_direct = before_proxy + _domain_rules(proxy_rules + direct_extra_lines)
-    direct_rules = prune_domain_set(upstream["DIRECT"], before_direct)
-    pruned = {"PROXY": proxy_rules, "DIRECT": direct_rules}
-
-    # DOMAIN-SET files (leading dot = suffix, bare = exact)
     for key, filename, desc in [
         ("PROXY", "proxy-domains.txt", "境外域名 DOMAIN-SET（含清洗后的 Apple/Microsoft 全球域名）"),
-        ("DIRECT", "direct-domains.txt", "国内直连域名 DOMAIN-SET（已清洗境外脏数据与海外 PT）"),
+        ("DIRECT", "direct-domains.txt", "国内直连域名 DOMAIN-SET（已清洗境外脏数据与海外独立版应用）"),
     ]:
         entries = sorted({rule_to_domain_set_entry(r) for r in pruned[key]})
         header = [
@@ -371,7 +466,6 @@ def build_ruleset_files(
         ]
         outputs[RULES_DIR / filename] = "\n".join(header + entries) + "\n"
 
-    # Per-service RULE-SET files
     for svc in services:
         slug = svc["slug"]
         header = [
@@ -392,8 +486,8 @@ def apply_general_overlay(general_text: str, profile: dict | None) -> str:
     out = []
     skip_append = profile.get("skip_proxy_append", [])
     tun_append = profile.get("tun_excluded_routes_append", [])
+    real_ip_append = profile.get("always_real_ip", [])
     overrides = profile.get("general_overrides", {})
-    # Override and append on the same key would silently drop one of them.
     ambiguous = [
         key
         for key, append_field in [
@@ -423,15 +517,18 @@ def apply_general_overlay(general_text: str, profile: dict | None) -> str:
                 existing = [x.strip() for x in val.split(",") if x.strip()]
                 merged = [x for x in tun_append if x not in existing] + existing
                 line = f"tun-excluded-routes = {','.join(merged)}"
+            elif key == "always-real-ip" and real_ip_append:
+                existing = [x.strip() for x in val.split(",") if x.strip()]
+                merged = existing + [x for x in real_ip_append if x not in existing]
+                line = f"always-real-ip = {','.join(merged)}"
             elif key in overrides:
                 line = f"{key} = {overrides[key]}"
         out.append(line)
 
     extra_lines = []
-    always_real_ip = profile.get("always_real_ip", [])
-    if always_real_ip:
+    if real_ip_append and "always-real-ip" not in seen_keys:
         extra_lines.append("# 企业 VPN / 内网域名强制返回真实 IP，避免 Fake-IP 导致企业隧道不可达。")
-        extra_lines.append(f"always-real-ip = {','.join(always_real_ip)}")
+        extra_lines.append(f"always-real-ip = {','.join(real_ip_append)}")
     for k, v in overrides.items():
         if k not in seen_keys:
             extra_lines.append(f"{k} = {v}")
@@ -535,7 +632,7 @@ def check_group_cycles(proxy_group_block: str) -> None:
                 refs.append(tok)
         members[name.strip()] = refs
 
-    state: dict[str, int] = {}  # 1 = on the current path, 2 = finished
+    state: dict[str, int] = {}
     path: list[str] = []
 
     def visit(group: str) -> None:
@@ -569,6 +666,7 @@ def render_config(
     direct_extra_lines: list[str],
     upstream: dict[str, list[str]],
     services: list[dict],
+    online_exceptions: list[str],
     mode: str,
     with_groups: bool,
     profile: dict | None = None,
@@ -599,39 +697,45 @@ def render_config(
         (
             "# 规则已全量离线内置；不含节点账号或私钥，默认无需安装证书。"
             if mode == "offline"
-            else "# 常用境外服务与直连例外已内联，远程规则表缺失时仍按名分流；大体积域名表由本仓库 Git 自动更新（DOMAIN-SET 低内存模式）。"
+            else "# 核心国内外服务与直连例外已内联，远程规则表缺失时仍按名分流；大体积域名表由本仓库 Git 自动更新（DOMAIN-SET 低内存模式）。"
         ),
         f"# GPL-3.0-only | https://github.com/{repo}",
     ]
 
     general_block = apply_general_overlay(general_text, profile)
     host_block = apply_host_overlay(host_text, profile)
-    auth_suffixes = authoritative_direct_suffixes(direct_exc_lines)
-    # Hand-written rules: a silently shadowed one is a mistake, not upstream noise.
+    top_rules = list((profile or {}).get("top_rules", []))
+    if top_rules:
+        # Validate top_rules itself has no internal contradictions.
+        collapse_duplicate_targets(top_rules, curated=frozenset(top_rules))
+    overlay_exacts, overlay_suffixes = authoritative_overlay_targets(top_rules)
+    auth_suffixes = authoritative_direct_suffixes(direct_exc_lines) | overlay_suffixes
+
+    service_lines = expand_service_rules(services, with_groups=with_groups)
     curated = frozenset(
-        (profile or {}).get("top_rules", [])
+        top_rules
         + list(lan_lines)
         + list(direct_exc_lines)
+        + service_lines
         + list(proxy_core_lines)
         + list(direct_extra_lines)
     )
 
     rule_lines: list[str] = []
-    if profile and profile.get("top_rules"):
+    if top_rules:
         rule_lines.append("# 0. 本机私有高优先级规则（如企业 VPN 网关、内网域名、远程桌面直连）。")
-        rule_lines.extend(profile["top_rules"])
+        rule_lines.extend(top_rules)
         rule_lines.append("")
 
     rule_lines.extend(lan_lines)
     rule_lines.append("")
     rule_lines.extend(direct_exc_lines)
     rule_lines.append("")
+    rule_lines.extend(service_lines)
+    rule_lines.append("")
+    rule_lines.extend(proxy_core_lines)
 
     if mode == "offline":
-        if with_groups:
-            rule_lines.extend(expand_service_rules(services))
-        else:
-            rule_lines.extend(proxy_core_lines)
         rule_lines.append("")
         rule_lines.append(
             "# 4. 境外域名与 Apple/Microsoft 全球服务，优先于国内域名（已过滤中国区直连例外）。"
@@ -641,46 +745,20 @@ def render_config(
         rule_lines.append("# 5. 国内服务域名。未被更早规则命中的 .cn 在本段直连。")
         rule_lines.extend(direct_extra_lines)
         rule_lines.extend(upstream["DIRECT"])
-        rule_lines.append("")
-        rule_lines.append(
-            "# 6. 其余未命中域名经代理 DoH 解析后按 CN 地理库直连，防止长尾国内服务误走代理且不泄露 DNS。"
-        )
-        rule_lines.append("GEOIP,CN,DIRECT")
-        rule_lines.append("FINAL,PROXY")
-        rule_lines = collapse_duplicate_targets(
-            rule_lines,
-            authoritative_suffixes=auth_suffixes,
-            allow_cross_policy_drop=with_groups,
-            curated=curated,
-        )
     elif mode == "online":
-        # What the offline edition of the same form decides for a name.
-        reference = (
-            rule_lines
-            + (expand_service_rules(services) if with_groups else list(proxy_core_lines))
-            + upstream["PROXY"]
-            + list(direct_extra_lines)
-            + upstream["DIRECT"]
-        )
         if with_groups:
-            rule_lines.extend(expand_service_rules(services))
-            rule_lines.append("# 常用境外服务按名内联，与离线版同策略。")
-            rule_lines.extend(pinned_name_rules(list(proxy_core_lines), reference))
+            rule_lines.append("")
             rule_lines.append(
-                "# 细分服务 RULE-SET（Git 托管自动更新）：补充两次发布之间新增的域名。"
+                "# 3c. 细分服务 RULE-SET（Git 托管自动更新）：补充两次下载之间新增的服务域名。"
             )
             for svc in services:
                 rule_lines.append(
                     f"RULE-SET,{raw_base}/services/{svc['slug']}.list,{svc['policy']}"
                 )
-        else:
-            rule_lines.extend(proxy_core_lines)
-            rule_lines.append("# 各服务关键域名按名内联，与离线版同策略。")
-            rule_lines.extend(
-                pinned_name_rules(
-                    [entry for svc in services for entry in svc["rules"]], reference
-                )
-            )
+        # Let updated service lists claim these hosts before the generic fallback.
+        rule_lines.append("")
+        rule_lines.append("# 国内直连后缀下的境外例外，远程代理表加载失败时仍按名代理。")
+        rule_lines.extend(online_exceptions)
         rule_lines.append("")
         rule_lines.append(
             "# 4. 境外域名 DOMAIN-SET（本仓库 Git 自动更新，Shadowrocket 原生哈希/Trie 索引，显著降低 iOS 内存）。"
@@ -689,21 +767,26 @@ def render_config(
         rule_lines.append("")
         rule_lines.append("# 5. 高频国内补充与国内域名 DOMAIN-SET（本仓库 Git 自动更新）。")
         rule_lines.extend(direct_extra_lines)
-        rule_lines.append(f"DOMAIN-SET,{raw_base}/direct-domains.txt,DIRECT")
         rule_lines.append("")
-        rule_lines.append(
-            "# 6. 其余未命中域名经代理 DoH 解析后按 CN 地理库直连，防止长尾国内服务误走代理且不泄露 DNS。"
-        )
-        rule_lines.append("GEOIP,CN,DIRECT")
-        rule_lines.append("FINAL,PROXY")
-        rule_lines = collapse_duplicate_targets(
-            rule_lines,
-            authoritative_suffixes=auth_suffixes,
-            allow_cross_policy_drop=with_groups,
-            curated=curated,
-        )
+        rule_lines.append(f"DOMAIN-SET,{raw_base}/direct-domains.txt,DIRECT")
     else:
         raise ValueError(f"Unknown mode: {mode}")
+
+    rule_lines.append("")
+    rule_lines.append(
+        "# 6. 其余未命中域名经代理 DoH 解析后按 CN 地理库直连，防止长尾国内服务误走代理且不泄露 DNS。"
+    )
+    rule_lines.append("GEOIP,CN,DIRECT")
+    rule_lines.append("FINAL,PROXY")
+
+    rule_lines = collapse_duplicate_targets(
+        rule_lines,
+        authoritative_suffixes=auth_suffixes,
+        authoritative_exacts=overlay_exacts,
+        authoritative_ip_rules=frozenset(top_rules),
+        allow_cross_policy_drop=with_groups,
+        curated=curated,
+    )
 
     policy_rewrite = (profile or {}).get("policy_rewrite", {})
     if policy_rewrite:
@@ -760,9 +843,11 @@ def render_all() -> dict[Path, str]:
 
     upstream = load_upstream_groups(manifest, filters)
 
-    outputs = build_ruleset_files(
-        manifest, upstream, services, lan_lines, direct_exc_lines, direct_extra_lines
+    sets = build_domain_sets(
+        upstream, services, lan_lines, direct_exc_lines, proxy_core_lines, direct_extra_lines
     )
+    outputs = build_ruleset_files(manifest, sets, services)
+    exceptions = proxy_exceptions(sets, direct_extra_lines)
 
     variants = [
         ("Shadowrocket-CN-Smart-Offline.conf", "offline", False),
@@ -782,6 +867,7 @@ def render_all() -> dict[Path, str]:
             direct_extra_lines=direct_extra_lines,
             upstream=upstream,
             services=services,
+            online_exceptions=exceptions,
             mode=mode,
             with_groups=with_groups,
         )
@@ -806,6 +892,11 @@ def render_profile(profile_path: Path) -> dict[Path, str]:
     direct_extra_lines = load_list_lines(CONFIG_DIR / "rules" / "04-direct-extra.list")
     upstream = load_upstream_groups(manifest, filters)
 
+    sets = build_domain_sets(
+        upstream, services, lan_lines, direct_exc_lines, proxy_core_lines, direct_extra_lines
+    )
+    exceptions = proxy_exceptions(sets, direct_extra_lines)
+
     profile = json.loads(profile_path.read_text(encoding="utf-8"))
     out_dir = (profile_path.parent / profile.get("output_dir", ".")).resolve()
     prefix = profile.get("output_prefix", "Shadowrocket-CN-Smart-Host")
@@ -824,6 +915,7 @@ def render_profile(profile_path: Path) -> dict[Path, str]:
             direct_extra_lines=direct_extra_lines,
             upstream=upstream,
             services=services,
+            online_exceptions=exceptions,
             mode=mode,
             with_groups=with_groups,
             profile=profile,
@@ -832,16 +924,11 @@ def render_profile(profile_path: Path) -> dict[Path, str]:
     return outputs
 
 
-# Git-ignored folders inside the repository where private overlays may be written.
 PRIVATE_DIRS_IN_REPO = ("host-conf", "private")
 
 
 def check_private_targets(outputs: dict[Path, str]) -> None:
-    """Refuse overlay paths that could overwrite or join the published files.
-
-    Private overlays hold intranet hosts and VPN routes, so inside the repository
-    they may only go to a git-ignored private folder; anywhere outside it is fine.
-    """
+    """Refuse overlay paths that could overwrite or join the published files."""
     root = ROOT.resolve()
     allowed = [root / name for name in PRIVATE_DIRS_IN_REPO]
     bad = []
@@ -861,7 +948,6 @@ def check_private_targets(outputs: dict[Path, str]) -> None:
 
 
 def display_path(path: Path) -> str:
-    """Repo-relative when inside the repo; overlays may live elsewhere."""
     try:
         return str(path.relative_to(ROOT))
     except ValueError:
@@ -869,7 +955,6 @@ def display_path(path: Path) -> str:
 
 
 def stale_outputs(outputs: dict[Path, str]) -> list[str]:
-    """Paths whose on-disk bytes differ from the rendered content (or are missing)."""
     return [
         display_path(path)
         for path, content in outputs.items()
@@ -894,7 +979,6 @@ def main():
     if args.profile:
         outputs = render_profile(args.profile)
         if args.check:
-            # Read-only: compare, never write.
             stale = stale_outputs(outputs)
             if stale:
                 raise SystemExit(
@@ -912,7 +996,6 @@ def main():
     outputs = render_all()
     if args.check:
         stale = stale_outputs(outputs)
-        # Ensure no stray generated files that a build would delete.
         expected_paths = set(outputs)
         for folder, pattern in [(DIST_DIR, "*.conf"), (RULES_DIR / "services", "*.list")]:
             for extra in sorted(set(folder.glob(pattern)) - expected_paths):
@@ -927,7 +1010,6 @@ def main():
         for path, content in outputs.items():
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_bytes(content.encode("utf-8"))
-        # Clean up any stale files in dist/ or rules/services/
         expected_paths = set(outputs.keys())
         for folder, pattern in [(DIST_DIR, "*.conf"), (RULES_DIR / "services", "*.list")]:
             for existing in folder.glob(pattern):

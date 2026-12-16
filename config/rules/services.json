@@ -2,9 +2,10 @@
   {
     "slug": "gemini",
     "policy": "Gemini",
-    "comment": "Gemini（独立分组，支持一键切至自动排除香港的 Gemini可用 组）",
+    "comment": "Gemini 与 Google AI 开发套件（默认跟随首页节点，可手动切换候选组）",
     "rules": [
       "DOMAIN-SUFFIX,gemini.google.com",
+      "DOMAIN-SUFFIX,gemini.google",
       "DOMAIN-SUFFIX,aistudio.google.com",
       "DOMAIN-SUFFIX,ai.google.dev",
       "DOMAIN-SUFFIX,generativelanguage.googleapis.com",
@@ -15,7 +16,13 @@
       "DOMAIN-SUFFIX,deepmind.google",
       "DOMAIN-SUFFIX,notebooklm.google.com",
       "DOMAIN-SUFFIX,notebooklm.google",
+      "DOMAIN-SUFFIX,jules.google.com",
+      "DOMAIN-SUFFIX,jules.google",
+      "DOMAIN-SUFFIX,idx.google.com",
+      "DOMAIN-SUFFIX,firebase.studio",
       "DOMAIN-SUFFIX,labs.google",
+      "DOMAIN,stitch.withgoogle.com",
+      "DOMAIN,opal.withgoogle.com",
       "DOMAIN,alkalimakersuite-pa.clients6.google.com",
       "DOMAIN,proactivebackend-pa.googleapis.com"
     ]
@@ -23,7 +30,7 @@
   {
     "slug": "ai",
     "policy": "AI",
-    "comment": "AI 服务、Apple Intelligence 与 Copilot",
+    "comment": "主流境外 AI 模型、AI 编程 IDE、Apple Intelligence 与 Copilot",
     "rules": [
       "DOMAIN-SUFFIX,openai.com",
       "DOMAIN-SUFFIX,chatgpt.com",
@@ -33,19 +40,28 @@
       "DOMAIN-SUFFIX,anthropic.com",
       "DOMAIN-SUFFIX,claude.ai",
       "DOMAIN-SUFFIX,claude.com",
+      "DOMAIN-SUFFIX,claudeusercontent.com",
       "DOMAIN-SUFFIX,x.ai",
       "DOMAIN-SUFFIX,grok.com",
       "DOMAIN-SUFFIX,perplexity.ai",
       "DOMAIN-SUFFIX,perplexity.com",
+      "DOMAIN-SUFFIX,pplx.ai",
       "DOMAIN-SUFFIX,poe.com",
+      "DOMAIN-SUFFIX,poecdn.net",
       "DOMAIN-SUFFIX,cursor.com",
       "DOMAIN-SUFFIX,cursor.sh",
       "DOMAIN-SUFFIX,cursorapi.com",
+      "DOMAIN-SUFFIX,anysphere.inc",
       "DOMAIN-SUFFIX,windsurf.com",
+      "DOMAIN-SUFFIX,windsurf.ai",
       "DOMAIN-SUFFIX,codeium.com",
+      "DOMAIN-SUFFIX,augmentcode.com",
+      "DOMAIN-SUFFIX,trae.ai",
       "DOMAIN-SUFFIX,githubcopilot.com",
+      "DOMAIN,copilot-proxy.githubusercontent.com",
       "DOMAIN,copilot.microsoft.com",
       "DOMAIN,copilot.bing.com",
+      "DOMAIN,sydney.bing.com",
       "DOMAIN-SUFFIX,apple-relay.akamaized.net",
       "DOMAIN-SUFFIX,apple-relay.apple.com",
       "DOMAIN-SUFFIX,apple-relay.cloudflare.com",
@@ -54,9 +70,63 @@
       "DOMAIN-SUFFIX,openrouter.ai",
       "DOMAIN-SUFFIX,huggingface.co",
       "DOMAIN-SUFFIX,hf.co",
+      "DOMAIN-SUFFIX,groq.com",
+      "DOMAIN-SUFFIX,mistral.ai",
+      "DOMAIN-SUFFIX,cohere.com",
+      "DOMAIN-SUFFIX,together.ai",
+      "DOMAIN-SUFFIX,fireworks.ai",
+      "DOMAIN-SUFFIX,replicate.com",
+      "DOMAIN-SUFFIX,replicate.delivery",
+      "DOMAIN-SUFFIX,fal.ai",
+      "DOMAIN-SUFFIX,fal.run",
+      "DOMAIN-SUFFIX,cerebras.ai",
+      "DOMAIN-SUFFIX,sambanova.ai",
+      "DOMAIN-SUFFIX,bolt.new",
+      "DOMAIN-SUFFIX,v0.dev",
+      "DOMAIN-SUFFIX,lovable.dev",
+      "DOMAIN-SUFFIX,replit.com",
+      "DOMAIN-SUFFIX,manus.im",
+      "DOMAIN-SUFFIX,genspark.ai",
+      "DOMAIN-SUFFIX,dify.ai",
+      "DOMAIN-SUFFIX,coze.com",
+      "DOMAIN-SUFFIX,coze.email",
+      "DOMAIN-SUFFIX,trae.guru",
+      "DOMAIN-SUFFIX,kimi.ai",
+      "DOMAIN-SUFFIX,ciciai.com",
+      "DOMAIN-SUFFIX,qwen.ai",
+      "DOMAIN-SUFFIX,qwenlm.ai",
+      "DOMAIN-SUFFIX,z.ai",
+      "DOMAIN-SUFFIX,minimax.io",
+      "DOMAIN-SUFFIX,hailuoai.video",
+      "DOMAIN-SUFFIX,klingai.com",
+      "DOMAIN-SUFFIX,kling-ai.com",
       "DOMAIN-SUFFIX,midjourney.com",
       "DOMAIN-SUFFIX,suno.com",
-      "DOMAIN-SUFFIX,elevenlabs.io"
+      "DOMAIN-SUFFIX,suno.ai",
+      "DOMAIN-SUFFIX,udio.com",
+      "DOMAIN-SUFFIX,elevenlabs.io",
+      "DOMAIN-SUFFIX,runwayml.com",
+      "DOMAIN-SUFFIX,luma.ai",
+      "DOMAIN-SUFFIX,lumalabs.ai",
+      "DOMAIN-SUFFIX,pika.art",
+      "DOMAIN-SUFFIX,heygen.com",
+      "DOMAIN-SUFFIX,civitai.com",
+      "DOMAIN-SUFFIX,character.ai"
+    ]
+  },
+  {
+    "slug": "github",
+    "policy": "GitHub",
+    "comment": "GitHub 代码托管、Raw、Releases 与容器镜像（Copilot 已前置走 AI 组）",
+    "rules": [
+      "DOMAIN-SUFFIX,github.com",
+      "DOMAIN-SUFFIX,githubusercontent.com",
+      "DOMAIN-SUFFIX,githubassets.com",
+      "DOMAIN-SUFFIX,github.io",
+      "DOMAIN-SUFFIX,github.dev",
+      "DOMAIN-SUFFIX,githubstatus.com",
+      "DOMAIN-SUFFIX,ghcr.io",
+      "DOMAIN-SUFFIX,git.io"
     ]
   },
   {
@@ -120,7 +190,7 @@
   {
     "slug": "tiktok",
     "policy": "TikTok",
-    "comment": "TikTok 国际版",
+    "comment": "TikTok 国际版与 CapCut / Lemon8 海外套件",
     "rules": [
       "DOMAIN-SUFFIX,tiktok.com",
       "DOMAIN-SUFFIX,tiktokv.com",
@@ -134,7 +204,10 @@
       "DOMAIN-SUFFIX,muscdn.com",
       "DOMAIN-SUFFIX,sgpstatp.com",
       "DOMAIN-SUFFIX,tik-tokapi.com",
-      "DOMAIN-SUFFIX,tiktokv.us"
+      "DOMAIN-SUFFIX,tiktokv.us",
+      "DOMAIN-SUFFIX,capcut.com",
+      "DOMAIN-SUFFIX,capcutapi.com",
+      "DOMAIN-SUFFIX,lemon8-app.com"
     ]
   },
   {
@@ -152,16 +225,23 @@
   {
     "slug": "telegram",
     "policy": "Telegram",
-    "comment": "Telegram（含官方直连 IP 段）",
+    "comment": "Telegram（含媒体 CDN 与官方 IPv4/IPv6 网段，默认代理）",
     "rules": [
       "DOMAIN-SUFFIX,telegram.org",
       "DOMAIN-SUFFIX,telegram.me",
+      "DOMAIN-SUFFIX,cdn-telegram.org",
+      "DOMAIN-SUFFIX,telegram-cdn.org",
       "DOMAIN-SUFFIX,t.me",
       "DOMAIN-SUFFIX,tdesktop.com",
       "DOMAIN-SUFFIX,telegra.ph",
       "DOMAIN-SUFFIX,telesco.pe",
       "DOMAIN-SUFFIX,tg.dev",
       "DOMAIN-SUFFIX,tx.me",
+      "DOMAIN-SUFFIX,comments.app",
+      "DOMAIN-SUFFIX,contest.com",
+      "DOMAIN-SUFFIX,fragment.com",
+      "DOMAIN-SUFFIX,graph.org",
+      "DOMAIN-SUFFIX,quiz.directory",
       "IP-CIDR,91.105.192.0/23,no-resolve",
       "IP-CIDR,91.108.4.0/22,no-resolve",
       "IP-CIDR,91.108.8.0/22,no-resolve",
@@ -170,7 +250,11 @@
       "IP-CIDR,91.108.20.0/22,no-resolve",
       "IP-CIDR,91.108.56.0/22,no-resolve",
       "IP-CIDR,149.154.160.0/20,no-resolve",
-      "IP-CIDR,185.76.151.0/24,no-resolve"
+      "IP-CIDR,185.76.151.0/24,no-resolve",
+      "IP-CIDR6,2001:67c:4e8::/48,no-resolve",
+      "IP-CIDR6,2001:b28:f23c::/47,no-resolve",
+      "IP-CIDR6,2001:b28:f23f::/48,no-resolve",
+      "IP-CIDR6,2a0a:f280::/32,no-resolve"
     ]
   },
   {
@@ -189,7 +273,7 @@
   {
     "slug": "facebook",
     "policy": "Facebook",
-    "comment": "Meta / Facebook / Instagram / WhatsApp",
+    "comment": "Meta / Facebook / Instagram / WhatsApp / Threads",
     "rules": [
       "DOMAIN-SUFFIX,facebook.com",
       "DOMAIN-SUFFIX,fb.com",
@@ -237,7 +321,7 @@
   {
     "slug": "gaming",
     "policy": "游戏平台",
-    "comment": "Steam / Epic / PlayStation / Nintendo / Xbox / EA / Blizzard / Riot",
+    "comment": "Steam / Epic / PlayStation / Nintendo / Xbox / EA / Blizzard / Riot / 国际服游戏",
     "rules": [
       "DOMAIN-SUFFIX,steampowered.com",
       "DOMAIN-SUFFIX,steamcommunity.com",
@@ -256,7 +340,25 @@
       "DOMAIN-SUFFIX,ubisoft.com",
       "DOMAIN-SUFFIX,battle.net",
       "DOMAIN-SUFFIX,blizzard.com",
-      "DOMAIN-SUFFIX,riotgames.com"
+      "DOMAIN-SUFFIX,riotgames.com",
+      "DOMAIN-SUFFIX,hoyoverse.com",
+      "DOMAIN-SUFFIX,cognosphere.com",
+      "DOMAIN-SUFFIX,kurogames.com",
+      "DOMAIN-SUFFIX,gryphline.com",
+      "DOMAIN-SUFFIX,yo-star.com",
+      "DOMAIN-SUFFIX,yostar.co.jp",
+      "DOMAIN-SUFFIX,proximabeta.com",
+      "DOMAIN-SUFFIX,midasbuy.com",
+      "DOMAIN-SUFFIX,gameloop.com",
+      "DOMAIN-SUFFIX,codm.com",
+      "DOMAIN-SUFFIX,roblox.com",
+      "DOMAIN-SUFFIX,rbxcdn.com",
+      "DOMAIN-SUFFIX,minecraft.net",
+      "DOMAIN-SUFFIX,mojang.com",
+      "DOMAIN-SUFFIX,rockstargames.com",
+      "DOMAIN-SUFFIX,gog.com",
+      "DOMAIN-SUFFIX,itch.io",
+      "DOMAIN-SUFFIX,vrchat.com"
     ]
   },
   {
@@ -265,6 +367,10 @@
     "comment": "Google 全球服务",
     "rules": [
       "DOMAIN-SUFFIX,google.com",
+      "DOMAIN-SUFFIX,google.com.hk",
+      "DOMAIN-SUFFIX,google.com.tw",
+      "DOMAIN-SUFFIX,google.co.jp",
+      "DOMAIN-SUFFIX,google.com.sg",
       "DOMAIN-SUFFIX,google.cn",
       "DOMAIN-SUFFIX,googleapis.com",
       "DOMAIN-SUFFIX,googleapis.cn",
@@ -286,7 +392,7 @@
   {
     "slug": "microsoft",
     "policy": "微软服务",
-    "comment": "Microsoft 全球服务（世纪互联与 Azure 中国已前置直连）",
+    "comment": "Microsoft 全球服务（世纪互联、Azure 中国与 Windows 更新已前置直连）",
     "rules": [
       "DOMAIN-SUFFIX,microsoft.com",
       "DOMAIN-SUFFIX,microsoftonline.com",
@@ -312,7 +418,7 @@
   {
     "slug": "apple",
     "policy": "苹果服务",
-    "comment": "Apple 全球服务（中国区 iCloud/App Store/高德地图/Apple Pay 已前置直连）",
+    "comment": "Apple 全球服务（中国区 iCloud/App Store/系统更新/高德地图/Apple Pay 已前置直连）",
     "rules": [
       "DOMAIN-SUFFIX,apple.com",
       "DOMAIN-SUFFIX,icloud.com",

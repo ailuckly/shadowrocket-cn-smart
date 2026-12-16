@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Shadowrocket CN Smart v2.0 使用教程：离线单文件版与 Git 自动更新 DOMAIN-SET 双轨发行，支持可插拔去广告与企业 VPN 模块。">
-  <title>Shadowrocket CN Smart v2.0 · 三步导入指南</title>
+  <meta name="description" content="Shadowrocket CN Smart v2.1.0 使用教程：离线单文件版与 Git 自动更新 DOMAIN-SET 双轨发行，支持可插拔去广告、校园网文献直连、IPv6 双栈、企业 VPN 与 Tailscale 模板。">
+  <title>Shadowrocket CN Smart v2.1.0 · 三步导入指南</title>
   <style>
     :root { color-scheme: light; --ink:#172934; --muted:#52656e; --line:#dce5e6; --blue:#1d5fd1; --teal:#087762; --paper:#f5f7f5; }
     * { box-sizing:border-box; }
@@ -20,6 +20,8 @@
     h1 { margin:0 0 20px; font-size:48px; line-height:1.22; letter-spacing:-.04em; font-weight:780; }
     h1 span { color:var(--teal); }
     .lead { max-width:580px; margin:0 0 22px; color:var(--muted); font-size:16px; }
+    .hero > div { min-width:0; }
+    .profile-url { display:block; overflow-wrap:anywhere; user-select:all; -webkit-user-select:all; padding:12px 14px; background:white; border:1px solid var(--line); border-radius:8px; font-size:13px; }
     .actions { display:flex; flex-wrap:wrap; align-items:center; gap:14px; }
     .button { display:inline-flex; align-items:center; justify-content:center; background:var(--ink); color:white; border-radius:8px; padding:11px 20px; text-decoration:none; font-weight:650; font-size:14px; }
     .button.secondary { background:#fff; color:var(--ink); border:1px solid #c3d1d5; }
@@ -60,30 +62,32 @@
 <div class="wrap">
   <header class="top">
     <div class="brand"><b>↗</b> SHADOWROCKET CN SMART</div>
-    <span class="draft">v2.0.0 · 离线 &amp; Git 自动更新双轨版</span>
+    <span class="draft">v2.1.0</span>
   </header>
   <main>
     <section class="hero">
       <div>
-        <p class="eyebrow">MODULAR CN ROUTING / 2.0 架构</p>
-        <h1>国内尽量直连。<br><span>境外尽量不泄露。</span></h1>
-        <p class="lead">面向中国大陆日常使用的现代化 Shadowrocket 模块化配置。支持单文件离线版与 Git 自动更新低内存版，按需叠加去广告与企业 VPN 插件。</p>
+        <p class="eyebrow">MODULAR CN ROUTING / v2.1 架构</p>
+        <h1>导入分流配置<br><span>国内直连，境外代理</span></h1>
+        <p class="lead">已有可用节点？用 Safari 打开在线版，下载后选择「使用配置」，再到首页把「全局路由」设为「配置」。</p>
         <div class="actions">
-          <a class="button" href="https://raw.githubusercontent.com/ailuckly/shadowrocket-cn-smart/main/dist/Shadowrocket-CN-Smart-Online.conf">Git 自动更新版 (iOS 首推) ↓</a>
-          <a class="button secondary" href="https://raw.githubusercontent.com/ailuckly/shadowrocket-cn-smart/main/dist/Shadowrocket-CN-Smart-Offline.conf">单文件离线版 ↓</a>
-          <a class="button secondary" href="shadowrocket://config/add/https://raw.githubusercontent.com/ailuckly/shadowrocket-cn-smart/main/dist/Shadowrocket-CN-Smart-Online.conf">在 Shadowrocket 中一键导入</a>
+          <a class="button" href="shadowrocket://config/add/https://raw.githubusercontent.com/ailuckly/shadowrocket-cn-smart/main/dist/Shadowrocket-CN-Smart-Online.conf">在 Shadowrocket 中导入在线版</a>
+          <a class="button secondary" href="https://raw.githubusercontent.com/ailuckly/shadowrocket-cn-smart/main/dist/Shadowrocket-CN-Smart-Online.conf">下载在线配置 ↓</a>
         </div>
-        <div class="features"><span>分离加密 DoH 防泄露</span><span>Apple / 世纪互联中国区直连</span><span>DOMAIN-SET 超低内存</span><span>可插拔去广告模块</span></div>
+        <p>未跳转时，复制下方地址到 Shadowrocket「配置 → ＋」。</p>
+        <code class="profile-url">https://raw.githubusercontent.com/ailuckly/shadowrocket-cn-smart/main/dist/Shadowrocket-CN-Smart-Online.conf</code>
+        <div class="features"><span>境外 DoH 经代理</span><span>Apple / 世纪互联中国区直连</span><span>按需加载域名表</span><span>可插拔去广告模块</span></div>
       </div>
       <aside class="route-card">
-        <p class="caption">配置模式 / 默认策略概览</p>
+        <div style="text-align:center"><img width="190" height="190" src="images/import-online.png" alt="扫码导入推荐在线配置">
+        <p class="caption">用 iPhone 相机扫码导入在线版</p></div>
         <div class="route-row"><div><strong>国内 App · 中国区 Apple / 世纪互联</strong><small>国内 DoH + GEOIP CN 兜底</small></div><span class="pill direct">DIRECT</span></div>
         <div class="route-row"><div><strong>AI · Gemini · Google · 境外站点</strong><small>代理加密 DoH + QUIC 管控</small></div><span class="pill proxy">PROXY / 分组</span></div>
         <footer>主配置默认免装 HTTPS 证书。<br>去广告与企业 VPN 均可通过独立模块按需开关。</footer>
       </aside>
     </section>
 
-    <aside class="notice"><strong>开始前：</strong>请先准备自己的可用节点；导入后务必在首页将<strong>全局路由</strong>设为<strong>「配置」</strong>，并在客户端打开<strong>「禁用 STUN」</strong>。</aside>
+    <aside class="notice"><strong>仅提供分流配置，节点需自备。</strong> 从旧版升级时，请先备份自定义内容，再更新或重新导入整份配置。只刷新规则表无法更新主机映射和策略组。</aside>
 
     <section class="section">
       <div class="section-head"><h2>四个发行版本对照</h2><p>共用同一套清洗规则与离线回归测试</p></div>
@@ -92,9 +96,9 @@
           <thead><tr><th>版本</th><th>适用场景</th><th>下载链接</th></tr></thead>
           <tbody>
             <tr><td><strong>在线版 · 推荐</strong></td><td>常用服务关键域名内联，大表经 <code>DOMAIN-SET</code> 加载，内存占用最低</td><td><a href="https://raw.githubusercontent.com/ailuckly/shadowrocket-cn-smart/main/dist/Shadowrocket-CN-Smart-Online.conf"><code>Shadowrocket-CN-Smart-Online.conf</code></a></td></tr>
-            <tr><td><strong>在线策略组版</strong></td><td>在线版 + 26 个策略组，可为 AI、流媒体等单独选节点</td><td><a href="https://raw.githubusercontent.com/ailuckly/shadowrocket-cn-smart/main/dist/Shadowrocket-CN-Smart-Group-Online.conf"><code>Shadowrocket-CN-Smart-Group-Online.conf</code></a></td></tr>
+            <tr><td><strong>在线策略组版</strong></td><td>在线版 + 27 个策略组，可为 AI、GitHub、流媒体等单独选节点</td><td><a href="https://raw.githubusercontent.com/ailuckly/shadowrocket-cn-smart/main/dist/Shadowrocket-CN-Smart-Group-Online.conf"><code>Shadowrocket-CN-Smart-Group-Online.conf</code></a></td></tr>
             <tr><td><strong>离线版</strong></td><td>单文件内置 3.3 万条规则，无远程依赖</td><td><a href="https://raw.githubusercontent.com/ailuckly/shadowrocket-cn-smart/main/dist/Shadowrocket-CN-Smart-Offline.conf"><code>Shadowrocket-CN-Smart-Offline.conf</code></a></td></tr>
-            <tr><td><strong>离线策略组版</strong></td><td>离线版 + 26 个策略组</td><td><a href="https://raw.githubusercontent.com/ailuckly/shadowrocket-cn-smart/main/dist/Shadowrocket-CN-Smart-Group-Offline.conf"><code>Shadowrocket-CN-Smart-Group-Offline.conf</code></a></td></tr>
+            <tr><td><strong>离线策略组版</strong></td><td>离线版 + 27 个策略组</td><td><a href="https://raw.githubusercontent.com/ailuckly/shadowrocket-cn-smart/main/dist/Shadowrocket-CN-Smart-Group-Offline.conf"><code>Shadowrocket-CN-Smart-Group-Offline.conf</code></a></td></tr>
           </tbody>
         </table>
       </div>
@@ -105,7 +109,7 @@
             <h3>启用「配置」模式</h3>
             <ol>
               <li>导入任一 <code>.conf</code> 并点击启用（出现 ✓ 标记）。</li>
-              <li>按需在「配置 → 模块」中添加去广告或企业 VPN 模块。</li>
+              <li>按需在「配置 → 模块」中添加去广告（免证书 / MITM）、拦截 HttpDNS、高校校园网文献直连、IPv6 双栈、企业 VPN 或 Tailscale 模板。</li>
               <li>回到首页选择可用节点，将<strong>全局路由</strong>设为<strong>「配置」</strong>。</li>
             </ol>
           </div>
@@ -119,7 +123,7 @@
   </main>
   <footer class="bottom">
     <p><a href="https://github.com/ailuckly/shadowrocket-cn-smart">ailuckly / shadowrocket-cn-smart</a><br>独立社区开源项目（GPL-3.0），与 Shadowrocket 官方无隶属关系。</p>
-    <p>文档更新 · 2026-11-20<br>更多详见 README、模块与证书指南及企业 VPN 共存指南。</p>
+    <p>文档更新 · 2026-12-16<br>更多详见 README、模块与证书指南及企业 VPN 共存指南。</p>
   </footer>
 </div>
 </body>

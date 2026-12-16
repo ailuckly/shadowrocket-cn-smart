@@ -1,5 +1,5 @@
-# Shadowrocket CN Smart v2.0.0 | 2026-11-30 | 境外域名 DOMAIN-SET（含清洗后的 Apple/Microsoft 全球域名）
-# 自动生成，请勿手工修改。共 26608 条。
+# Shadowrocket CN Smart v2.1.0 | 2026-12-16 | 境外域名 DOMAIN-SET（含清洗后的 Apple/Microsoft 全球域名）
+# 自动生成，请勿手工修改。共 26690 条。
 .000webhost.com
 .01.org
 .02weqj32.com
@@ -1386,6 +1386,8 @@
 .alienware.ro
 .alienware.se
 .alienware.us
+.aliexpress.com
+.aliexpress.ru
 .alive-project.com
 .alive.bar
 .aliveipc.com
@@ -1806,6 +1808,7 @@
 .anypornsexxx.com
 .anysex.com
 .anyshemale.com
+.anysphere.inc
 .anythingllm.com
 .anyxxx.me
 .anyxxx.pro
@@ -2486,6 +2489,7 @@
 .audiobeatsau.com
 .audiobeatsbydre.com
 .audiomonsterbeatsonline.com
+.augmentcode.com
 .auntymaza.com
 .auricularemonsterbeats.com
 .auricularesbeatsbaratosshop.com
@@ -3604,6 +3608,7 @@
 .bili888.com
 .bili999.com
 .bilibili.tv
+.biliintl.com
 .bilinovel.com
 .biliplus.com
 .biliworld.com
@@ -4389,6 +4394,7 @@
 .boldgrid.com
 .bolehvpn.net
 .bollywoodlife.com
+.bolt.new
 .boltdns.net
 .bondagecomixxx.net
 .bondagesex-xxx.com
@@ -4812,6 +4818,8 @@
 .byspotify.com
 .bystrobank.ru
 .bystys.tech
+.byteintl.net
+.byteoversea.com
 .bytick.com
 .c-est-simple.com
 .c-ij.com
@@ -5013,6 +5021,8 @@
 .caochangqing.com
 .caoporn.us
 .cap.org.hk
+.capcut.com
+.capcutapi.com
 .capitalg.com
 .capitalgames.com
 .capitaliq.com
@@ -5782,6 +5792,7 @@
 .cocksuckersguide.com
 .cocktailsandcocktalk.com
 .cockyboys.com
+.cocoapods.org
 .code-class.ru
 .code.org
 .codeberg.org
@@ -5802,10 +5813,12 @@
 .codespot.com
 .codethemicrobit.com
 .codivorexxx.com
+.codm.com
 .coedcherry.com
 .coeteco.jp
 .cofacts.tw
 .coffeemanga.to
+.cognosphere.com
 .cohere.ai
 .cohere.com
 .coinalyze.net
@@ -6004,6 +6017,7 @@
 .covid19rx.org
 .cowboom.com
 .coze.com
+.coze.email
 .cozydrdrebeats.com
 .cp44.net
 .cpan.org
@@ -7050,6 +7064,8 @@
 .dns.sb
 .dns2go.com
 .dnscrypt.org
+.dnsleak.com
+.dnsleaktest.com
 .dnssec.net
 .dnsserver1.de
 .dnsserver2.de
@@ -8538,6 +8554,8 @@
 .faketaxi.com
 .fakings.com
 .fakku.net
+.fal.ai
+.fal.run
 .faldgjalg.xyz
 .fallenark.com
 .falsefire.com
@@ -8931,6 +8949,7 @@
 .firebase.com
 .firebase.dev
 .firebase.io
+.firebase.studio
 .firebaseapp.com
 .firebaseio.com
 .fireemblemawakening.com
@@ -8965,6 +8984,7 @@
 .firetweet.io
 .firewire.cl
 .firewire.eu
+.fireworks.ai
 .firmaprofesional.com
 .first-ns.de
 .firstanalvideos.com
@@ -9669,6 +9689,7 @@
 .gamebiz.jp
 .gamebusiness.jp
 .gamefocus.co.kr
+.gameloop.com
 .gamemeca.com
 .gameon-masters.com
 .gameover.com.hk
@@ -9865,6 +9886,7 @@
 .genshin-porn.com
 .genshinh.com
 .genshinimpact.com
+.genspark.ai
 .gentoo.org
 .geobasket.ru
 .geodesummit.com
@@ -10300,6 +10322,7 @@
 .google.ci
 .google.cl
 .google.cm
+.google.cn
 .google.co
 .google.co.ao
 .google.co.bw
@@ -10483,6 +10506,7 @@
 .googleadservices.com
 .googleanalytics.com
 .googleapis-cn.com
+.googleapis.cn
 .googleapis.com
 .googleapps-cn.com
 .googleapps.com
@@ -10596,6 +10620,7 @@
 .grabhentai.com
 .grabpussy.com
 .gradeuptube.com
+.gradle.org
 .grafana.com
 .grafana.net
 .grafolio.com
@@ -10672,6 +10697,7 @@
 .groups.com
 .grss-ieee.org
 .grupobmw.com
+.gryphline.com
 .gscanada.info
 .gsccdn.com
 .gsearch.media
@@ -10680,6 +10706,7 @@
 .gslink.us
 .gsrc.io
 .gstatic-cn.com
+.gstatic.cn
 .gstatic.com
 .gsuite.com
 .gt536.top
@@ -10776,6 +10803,7 @@
 .haicomdc.ru
 .haicomgroup.ru
 .haijiao.com
+.hailuoai.video
 .hairy-amateurs.com
 .hairy-beauty.com
 .hairy-women-pussy.net
@@ -11188,6 +11216,7 @@
 .hey.boo
 .heydoga.com
 .heydouga.com
+.heygen.com
 .heyuedi.com
 .heywire.com
 .heyzo.com
@@ -11912,6 +11941,10 @@
 .ibooksauthor.com
 .ibradome.com
 .ibvpn.com
+.ibytedapm.com
+.ibytedtos.com
+.ibyteimg.com
+.icanhazip.com
 .icashpassport.com.mx
 .icbcmoscow.ru
 .iccf.com
@@ -12086,6 +12119,7 @@
 .ifastgp.com.hk
 .ifastnetwork.com
 .ifasttv.com
+.ifconfig.me
 .ifcss.org
 .ifontcloud.com
 .iframejav.com
@@ -12748,6 +12782,7 @@
 .iosinthecar.com
 .iotinactionevents.com
 .ip.gs
+.ip.la
 .ip.sb
 .ip73.com
 .ipa-iphone.net
@@ -12771,6 +12806,7 @@
 .ipadmini.com.lk
 .ipadmini.lk
 .ipadpro.buzz
+.ipapi.co
 .ipdefenseforum.com
 .ipfire.org
 .ipfs-gateway.cloud
@@ -12836,6 +12872,7 @@
 .iphoto.wang
 .ipicture.ru
 .ipify.org
+.ipinfo.io
 .ipjetable.net
 .ipleadership.org
 .ipleak.net
@@ -12891,8 +12928,10 @@
 .iproperty.com
 .iproperty.com.my
 .iproperty.com.sg
+.ipstatp.com
 .iptvbin.com
 .ipvanish.com
+.iq.com
 .iqiyiavlive.buzz
 .iqq2.cc
 .iqq3.cc
@@ -13305,6 +13344,7 @@
 .jira-tcsbank.ru
 .jira.com
 .jitouch.com
+.jitpack.io
 .jitsi.org
 .jiuse.ai
 .jiuse.com.co
@@ -13770,6 +13810,8 @@
 .kktv.com.tw
 .kktv.me
 .klik.me
+.kling-ai.com
+.klingai.com
 .kmdhyy.com
 .kmeleonbrowser.org
 .kmff17.com
@@ -13867,6 +13909,7 @@
 .kumo.com
 .kun66.xyz
 .kundun1069.com
+.kurogames.com
 .kurs.expert
 .kurtmunger.com
 .kusugurizanmai.com
@@ -13924,6 +13967,8 @@
 .laracasts.com
 .largecamtube.com
 .largeporntube.com
+.larksuite.com
+.larksuitecdn.com
 .larsgeorge.com
 .lasersawapp.com
 .last.fm
@@ -13951,6 +13996,7 @@
 .lavteam.org
 .lawdata.com.tw
 .laxd.com
+.lazada.com
 .lazymike.com
 .lbank.info
 .lbctrl.com
@@ -13998,6 +14044,7 @@
 .leliao1.com
 .lematin.ch
 .lemmynsfw.com
+.lemon8-app.com
 .lemoncams.com
 .lemonde.fr
 .lencr.org
@@ -14131,6 +14178,7 @@
 .line-scdn.net
 .line.biz
 .line.me
+.linear.app
 .linearcollider.org
 .linecorp.com
 .linefriends.com
@@ -14177,6 +14225,7 @@
 .litenews.hk
 .literatumonline.com
 .literotica.com
+.litix.io
 .littleasians.com
 .littlesexdolls.com
 .litv.tv
@@ -14314,6 +14363,7 @@
 .lostbetsgames.com
 .lotcrap.com
 .louisvuitton.com
+.lovable.dev
 .lovart.ai
 .love-sextoys.co.uk
 .love4porn.com
@@ -14382,6 +14432,8 @@
 .luckysrv.de
 .ludepress.com
 .lululu.one
+.luma.ai
+.lumalabs.ai
 .lunchwithpype.com
 .luoli.info
 .luotihg-tv.buzz
@@ -14815,6 +14867,7 @@
 .maturewifeporn.cc
 .maturewomenanal.com
 .maturexxxvideos.cc
+.maven.org
 .max-tcs.ru
 .max.com
 .max.ru
@@ -15195,6 +15248,7 @@
 .microsofttranslator.com
 .microsoftuwp.com
 .microvpn.com
+.midasbuy.com
 .midatlanticbmwmotorcycles.com
 .midentsolutions.com
 .midjourney.com
@@ -16185,6 +16239,7 @@
 .myhtlmebook.com
 .myhulu.com
 .myicloud.net
+.myip.la
 .myiphide.com
 .myipod.net
 .myjetbrains.com
@@ -17275,6 +17330,7 @@
 .oauthz.com
 .objectarx.com
 .observable.net
+.obsidian.md
 .obsrvbl.com
 .obutsumania.com
 .obutu.com
@@ -17596,6 +17652,7 @@
 .oranum.com
 .orbank.ru
 .orbitera.com
+.orcid.org
 .oreil.ly
 .oreilly.com
 .oreilly.review
@@ -18209,6 +18266,7 @@
 .pieceofplastic.com
 .pifpafarabia.com
 .pigav.com
+.pika.art
 .pikabu.monster
 .pikhtabank.ru
 .pikpak.io
@@ -19040,6 +19098,7 @@
 .provpnaccounts.com
 .proxfree.com
 .proxifier.com
+.proximabeta.com
 .proxomitron.info
 .proxpn.com
 .proxyadult.org
@@ -19284,6 +19343,8 @@
 .qwant.fr
 .qwant.it
 .qwapi.com
+.qwen.ai
+.qwenlm.ai
 .qysg.cc
 .qysg7.buzz
 .qysg8.buzz
@@ -19336,6 +19397,7 @@
 .raggedbanner.com
 .raidcall.com.tw
 .raiffeisen.ru
+.railway.app
 .raindrop.io
 .raizoji.or.jp
 .rajwaphq.com
@@ -19393,6 +19455,7 @@
 .rawstory.com
 .rayark.download
 .rayark.net
+.raycast.com
 .razer.com
 .razerofficial.com
 .razersupport.com
@@ -19598,6 +19661,7 @@
 .rencapbank.ru
 .renchead.com
 .rencredit.ru
+.render.com
 .renderingtoolkit.org
 .renderos.com
 .reneerossvideos.com
@@ -19611,6 +19675,8 @@
 .renyurenquan.org
 .renzhe.cloud
 .repe21.com
+.replicate.com
+.replicate.delivery
 .replit.com
 .repo.new
 .report-megafon.ru
@@ -19906,6 +19972,7 @@
 .runningnike.com
 .runporn.com
 .runwayescorts.com
+.runwayml.com
 .rupress.org
 .ruptly.agency
 .ruptly.tv
@@ -20017,6 +20084,7 @@
 .salesforceliveagent.com
 .salesforcemarketingcloud.com
 .salvation.org.hk
+.sambanova.ai
 .sambaporno.com
 .samsung
 .samsung.com
@@ -20535,6 +20603,7 @@
 .sg1lib.org
 .sgcheck.ru
 .sgp1.fun
+.sgpstatp.com
 .sgqt0j.launches.appsflyersdk.com
 .sgr.com.br
 .sgspe.de
@@ -21530,7 +21599,6 @@
 .steamos.cloud
 .steampeek.hu
 .steampowered.com
-.steamserver.net
 .steamstatic.com
 .steamunlocked.net
 .steamusercontent.com
@@ -21683,6 +21751,8 @@
 .suno.ai
 .suno.com
 .sunporno.com
+.supabase.co
+.supabase.com
 .supadou.blogism.jp
 .supanimegames.com
 .supchina.com
@@ -22564,6 +22634,7 @@
 .tochka-tech.com
 .tochka.com
 .toget.com.tw
+.together.ai
 .togetter.com
 .tohobank.co.jp
 .tohoku-bank.co.jp
@@ -22702,6 +22773,7 @@
 .tradeup.com
 .tradingview.com
 .trae.ai
+.trae.guru
 .trafficmanager.net
 .tranny.one
 .trannygem.com
@@ -22755,6 +22827,8 @@
 .tribler.org
 .trikepatrol.com
 .triokini.com
+.trip.com
+.tripcdn.com
 .tripo3d.ai
 .tristatebmw.com
 .trithucvn.net
@@ -23147,6 +23221,7 @@
 .udemy.com
 .udemycdn.com
 .udfs.com
+.udio.com
 .udn.com
 .udn.com.tw
 .udndata.com
@@ -23377,6 +23452,7 @@
 .v.gd
 .v.ps
 .v.recipes
+.v0.dev
 .v2.help
 .v2.hysteria.network
 .v2ex.co
@@ -24241,6 +24317,7 @@
 .volvotrucks.tn
 .volvotrucks.uy
 .vomitkings.com
+.voovmeeting.com
 .vortexmachining.com
 .vot.org
 .votolia.com
@@ -24611,6 +24688,8 @@
 .wetplace.com
 .wetpussygames.com
 .wetsextube.com
+.wetv.vip
+.wetvinfo.com
 .weverse.io
 .wezone.net
 .wfm.com
@@ -24624,6 +24703,7 @@
 .whatboyswant.com
 .whatbrowser.org
 .whatisairwatch.com
+.whatismyip.com
 .whatisworkspaceone.com
 .whats.new
 .whatsapp-plus.info
@@ -24802,6 +24882,7 @@
 .windowssearch.com
 .windowsuem.com
 .windscribe.com
+.windsurf.ai
 .windsurf.build
 .windsurf.com
 .windy.com
@@ -26291,6 +26372,7 @@
 .z-library.ec
 .z-library.se
 .z-library.sk
+.z.ai
 .z.com
 .z00.world
 .z18r.co
@@ -26327,6 +26409,7 @@
 .zdusercontent.com
 .zdxbeta.net
 .zdxcloud.net
+.zed.dev
 .zee.com
 .zee5.com
 .zee5.in
@@ -26548,6 +26631,7 @@ http-intake.logs.us5.datadoghq.com
 hub.slarker.me
 i.jeded.com
 imperial.insendi.com
+ip.istatmenus.app
 licdn.cn.cdn20.com
 link.theplatform.com
 live-patreon-marketing.pantheonsite.io
@@ -26569,7 +26653,6 @@ ntp7.ntp-servers.net
 ntppool1.time.nl
 ntppool2.time.nl
 ood.opsource.net
-p16-tiktok-dm-sticker-sign-sg.ibyteimg.com
 public-us-pingsx.api.clonoth.com
 q676790b.pmhcjk.com
 rink.hockeyapp.net
@@ -26593,7 +26676,6 @@ rsshub.rssforever.com
 rsshub.umzzz.com
 rsshub.woodland.cafe
 rsshub2.asailor.org
-scholar.google.cn
 straitsx-826709081262441084-b790f87a2ae6fd417434295.freshchat.com
 supercell.helpshift.com
 ubisoft.siteintercept.qualtrics.com

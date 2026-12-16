@@ -201,7 +201,10 @@ class ConfigV2Tests(unittest.TestCase):
         ]:
             rules = self.sections[name]["[Rule]"]
             gh_idx = next(
-                i for i, l in enumerate(rules) if l == "DOMAIN-SUFFIX,githubusercontent.com,PROXY"
+                i
+                for i, l in enumerate(rules)
+                if l.startswith("DOMAIN-SUFFIX,githubusercontent.com,")
+                and not l.endswith(",DIRECT")
             )
             first_remote = next(
                 i for i, l in enumerate(rules) if l.startswith(("RULE-SET,", "DOMAIN-SET,"))
@@ -211,9 +214,9 @@ class ConfigV2Tests(unittest.TestCase):
                 first_remote,
                 f"{name}: githubusercontent.com must appear before remote rulesets",
             )
-            # Online configs stay compact for low iOS memory footprint. Key services are
-            # inlined on purpose (a few hundred lines); the bulk tables stay remote.
-            self.assertLess(len(rules), 600, name)
+            # Online configs stay compact for low iOS memory footprint. Key services and
+            # domestic essentials are inlined on purpose; the 33k+ bulk tables stay remote.
+            self.assertLess(len(rules), 850, name)
 
     def test_security_and_structure_across_all_editions(self):
         for name, text in self.configs.items():
@@ -389,7 +392,11 @@ class ConfigV2Tests(unittest.TestCase):
             "bilibili.tv": "PROXY",
             "biliintl.com": "PROXY",
             "whatismyip.com": "PROXY",
-            "github.com": "PROXY",
+            "github.com": "GitHub",
+            "raw.githubusercontent.com": "GitHub",
+            "ghcr.io": "GitHub",
+            "copilot-proxy.githubusercontent.com": "AI",
+            "api.githubcopilot.com": "AI",
             "iosapps.itunes.apple.com": "DIRECT",
             "p100.icloud-content.com.cn": "DIRECT",
             "cn-smp-paymentservices.apple.com": "DIRECT",
@@ -400,8 +407,21 @@ class ConfigV2Tests(unittest.TestCase):
         for d, want in expected.items():
             with self.subTest(domain=d):
                 self.assertEqual(route_domain(goff, d), want)
-        self.assertEqual(route_ip(goff, "149.154.167.50"), "Telegram")
-        self.assertEqual(route_ip(goff, "100.64.0.1"), "DIRECT")
+        ip_checks = {
+            "Telegram": [
+                "149.154.167.50",
+                "91.105.192.10",
+                "2001:67c:4e8::1",
+                "2001:b28:f23d::1",
+                "2a0a:f280::1",
+            ],
+            "PROXY": ["95.161.64.10"],
+            "DIRECT": ["100.64.0.1", "192.168.1.1", "fc00::1", "fe80::1"],
+        }
+        for pol, ips in ip_checks.items():
+            for ip_s in ips:
+                with self.subTest(ip=ip_s):
+                    self.assertEqual(route_ip(goff, ip_s), pol)
 
     def test_region_group_regex_avoids_false_matches(self):
         groups = {}
@@ -411,22 +431,26 @@ class ConfigV2Tests(unittest.TestCase):
                 groups[name] = re.compile(rhs.split("policy-regex-filter=", 1)[1])
         cases = {
             "美国节点": (
-                ["🇺🇸 US 01", "US01", "USA-LA", "美国 02", "us-lax"],
-                ["RUS 01", "AUS-Sydney", "Plus 03", "俄罗斯", "美国 官网 example.com"],
+                ["🇺🇸 US 01", "US01", "USA-LA", "美国 02", "us-lax", "圣何塞 CN2 01", "硅谷 IEPL", "San Jose 01", "美国 大流量"],
+                ["RUS 01", "AUS-Sydney", "Plus 03", "俄罗斯", "美国 官网 example.com", "美国 客服公告"],
             ),
             "香港节点": (
-                ["HK01", "香港 IPLC", "hk-01", "hongkong 2"],
-                ["HKG-Bus", "THK 1", "香港 剩余流量：100G", "香港 套餐到期：2027-01-01", "Chongqing CN"],
+                ["HK01", "HKG-01", "香港 IPLC", "hk-01", "hongkong 2", "香港 01 [免流量]"],
+                ["AHK-Bus", "THK 1", "香港 剩余流量：100G", "香港 套餐到期：2027-01-01", "Chongqing CN", "香港 防失联网址"],
             ),
-            "新加坡节点": (["SG 01", "新加坡", "sg-01", "Singapore 02"], ["MSG-02", "新加坡 最新网址", "Helsingborg SE"]),
-            "日本节点": (["JP-Tokyo", "日本 01", "jp-01"], ["XJPY", "日本 重置日期"]),
-            "台湾节点": (["TW 01", "TWN-2", "tw-01"], ["ATW 1"]),
-            "韩国节点": (["KR 01", "KOR-Seoul", "kr-01"], ["SKR", "韩国 过期时间"]),
+            "新加坡节点": (["SG 01", "SGP-01", "新加坡", "sg-01", "Singapore 02"], ["MSG-02", "新加坡 最新网址", "Helsingborg SE"]),
+            "日本节点": (["JP-Tokyo", "JPN-01", "日本 01", "jp-01", "Osaka BGP", "名古屋 01", "日本 0.2x流量"], ["XJPY", "日本 重置日期"]),
+            "台湾节点": (["TW 01", "TWN-2", "tw-01", "高雄 01", "Kaohsiung", "台湾 [最新]"], ["ATW 1"]),
+            "韩国节点": (["KR 01", "KOR-Seoul", "kr-01", "Seoul 02", "仁川 01"], ["SKR", "韩国 过期时间"]),
             "Gemini可用": (
-                ["US 01", "JP-Tokyo", "SG-IEPL", "Taiwan 01", "KR 01", "🇺🇸 美国 02", "us-lax", "jp-01", "Singapore 02", "Chongqing CN 🇯🇵 JP"],
-                ["HK 01", "香港 01", "Hong Kong", "hongkong 2", "US 剩余流量 10G", "RUS 01", "hk-01 us", "Helsingborg SE"],
+                ["US 01", "JP-Tokyo", "JPN-02", "SGP-01", "SG-IEPL", "Taiwan 01", "KR 01", "🇺🇸 美国 02", "us-lax", "jp-01", "Singapore 02", "Chongqing CN 🇯🇵 JP", "圣何塞 01", "纽约 BGP 01", "台灣 Hinet 01", "韓國 首尔 01", "Seoul BGP"],
+                ["HK 01", "HKG-01", "香港 01", "Hong Kong", "hongkong 2", "US 剩余流量 10G", "RUS 01", "hk-01 us", "Helsingborg SE", "US Traffic 50G"],
             ),
         }
+        for name, pattern in groups.items():
+            for label in ("HK 流量已用 10GB", "流量: 10GB/100GB", "SG 01 | 流量总计 100G",
+                          "SG-Expired 2026-10-01", "US Expiry Date", "JP 已失效", "台湾 可用余额"):
+                self.assertIsNone(pattern.search(label), (name, label))
         for group, (good, bad) in cases.items():
             for n in good:
                 with self.subTest(group=group, node=n):
@@ -441,7 +465,10 @@ class ConfigV2Tests(unittest.TestCase):
             "adblock-dns.module",
             "adblock-mitm.module",
             "block-httpdns.module",
+            "campus-academic-direct.module",
             "corporate-vpn-template.module",
+            "ipv6-enable.module",
+            "tailscale-template.module",
         }
         found = {p.name for p in modules_dir.glob("*.module")}
         self.assertEqual(found, expected_modules)
@@ -514,7 +541,10 @@ class ConfigV2Tests(unittest.TestCase):
                 general = dict(l.split(" = ", 1) for l in secs["[General]"])
                 self.assertIn("203.0.113.10/32", general["tun-excluded-routes"])
                 self.assertIn("intranet.example", general["skip-proxy"])
-                self.assertEqual(general["always-real-ip"], "intranet.example")
+                real_ips = general["always-real-ip"].split(",")
+                self.assertIn("intranet.example", real_ips)
+                self.assertIn("localhost", real_ips)
+                self.assertIn("*.ts.net", real_ips)
                 self.assertEqual(general["icmp-auto-reply"], "true")
                 expanded = expand_rules_locally(secs["[Rule]"], self.repo, self.branch)
                 self.assertEqual(route_domain(expanded, "intranet.example"), "DIRECT")

@@ -34,9 +34,10 @@ jobs:
       - name: Rebuild rules/ and dist/
         run: python3 scripts/build.py
 
-      - name: Verify reproducibility & run full tests
+      - name: Verify reproducibility, static invariants & run full tests
         run: |
           python3 scripts/build.py --check
+          python3 scripts/verify_static.py
           python3 -m unittest discover -s tests -p 'test_*.py' -v
 
       - name: Check for changes

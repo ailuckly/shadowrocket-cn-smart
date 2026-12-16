@@ -1,5 +1,5 @@
-# Shadowrocket CN Smart v2.0.0 | 2026-11-30 | 游戏平台: Steam / Epic / PlayStation / Nintendo / Xbox / EA / Blizzard / Riot
-# 自动生成，请勿手工修改。共 18 条。
+# Shadowrocket CN Smart v2.1.0 | 2026-12-16 | 游戏平台: Steam / Epic / PlayStation / Nintendo / Xbox / EA / Blizzard / Riot / 国际服游戏
+# 自动生成，请勿手工修改。共 36 条。
 DOMAIN-SUFFIX,steampowered.com
 DOMAIN-SUFFIX,steamcommunity.com
 DOMAIN-SUFFIX,steamstatic.com
@@ -18,3 +18,21 @@ DOMAIN-SUFFIX,ubisoft.com
 DOMAIN-SUFFIX,battle.net
 DOMAIN-SUFFIX,blizzard.com
 DOMAIN-SUFFIX,riotgames.com
+DOMAIN-SUFFIX,hoyoverse.com
+DOMAIN-SUFFIX,cognosphere.com
+DOMAIN-SUFFIX,kurogames.com
+DOMAIN-SUFFIX,gryphline.com
+DOMAIN-SUFFIX,yo-star.com
+DOMAIN-SUFFIX,yostar.co.jp
+DOMAIN-SUFFIX,proximabeta.com
+DOMAIN-SUFFIX,midasbuy.com
+DOMAIN-SUFFIX,gameloop.com
+DOMAIN-SUFFIX,codm.com
+DOMAIN-SUFFIX,roblox.com
+DOMAIN-SUFFIX,rbxcdn.com
+DOMAIN-SUFFIX,minecraft.net
+DOMAIN-SUFFIX,mojang.com
+DOMAIN-SUFFIX,rockstargames.com
+DOMAIN-SUFFIX,gog.com
+DOMAIN-SUFFIX,itch.io
+DOMAIN-SUFFIX,vrchat.com

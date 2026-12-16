@@ -1,9 +1,31 @@
-# 1. 本地通信与运营商共享地址优先直连。no-resolve 不为私有 IP 额外解析域名。
+# 1. 本地通信、家用路由器后台（含机身贴纸 www.* 地址）与运营商共享地址优先直连。no-resolve 不为私有 IP 额外解析域名。
 DOMAIN-SUFFIX,localhost,DIRECT
 DOMAIN-SUFFIX,local,DIRECT
 DOMAIN-SUFFIX,lan,DIRECT
 DOMAIN-SUFFIX,home.arpa,DIRECT
 DOMAIN-SUFFIX,internal,DIRECT
+DOMAIN,router.asus.com,DIRECT
+DOMAIN,asusrouter.com,DIRECT
+DOMAIN,www.asusrouter.com,DIRECT
+DOMAIN,routerlogin.net,DIRECT
+DOMAIN,www.routerlogin.net,DIRECT
+DOMAIN,routerlogin.com,DIRECT
+DOMAIN,www.routerlogin.com,DIRECT
+DOMAIN,tplogin.cn,DIRECT
+DOMAIN,www.tplogin.cn,DIRECT
+DOMAIN,melogin.cn,DIRECT
+DOMAIN,www.melogin.cn,DIRECT
+DOMAIN,falogin.cn,DIRECT
+DOMAIN,www.falogin.cn,DIRECT
+DOMAIN,miwifi.com,DIRECT
+DOMAIN,www.miwifi.com,DIRECT
+DOMAIN,tendawifi.com,DIRECT
+DOMAIN,www.tendawifi.com,DIRECT
+DOMAIN,hiwifi.com,DIRECT
+DOMAIN,peiluyou.com,DIRECT
+DOMAIN,aterm.me,DIRECT
+DOMAIN,console.gl-inet.com,DIRECT
+DOMAIN,pi.hole,DIRECT
 IP-CIDR,127.0.0.0/8,DIRECT,no-resolve
 IP-CIDR,10.0.0.0/8,DIRECT,no-resolve
 IP-CIDR,172.16.0.0/12,DIRECT,no-resolve
