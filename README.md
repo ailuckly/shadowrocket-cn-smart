@@ -20,7 +20,7 @@
 
 <div align="center">
 
-| 33,000+ | 4 | 26 | 4 | 每周 |
+| 33,000+ | 4 | 27 | 6 | 每周 |
 | :---: | :---: | :---: | :---: | :---: |
 | 清洗后的域名规则 | 发行版本 | 策略组 | 可选模块 | 上游同步 |
 
@@ -28,20 +28,20 @@
 
 ## 特性
 
-- **精细分流**：中国区 iCloud、App Store 下载、Apple Pay、地图、世纪互联与 Azure 中国、Windows 更新、Steam 下载直连；全球 Apple、Microsoft、Google 与 AI 服务走代理。
-- **DNS 防泄露**：境外域名默认经代理 DoH 解析，国内域名使用国内 DoH；劫持 53 端口，代理流量禁用 QUIC。例外：节点域名引导解析与国内 DoH 的备用使用明文 `223.5.5.5` / `119.29.29.29`，`.local` 等本地域名交给系统 DNS。默认仅 IPv4（`ipv6 = false`）。
-- **数据清洗**：剔除上游混入国内列表的查 IP 站、海外版应用与 PT 站；规则冲突在构建时直接报错。
-- **两种形态**：离线版单文件内置全部规则；在线版只内联常用境外与国内服务的关键域名（几百条），大表通过 `DOMAIN-SET` 加载，内存占用更低。远程规则表没下载到时，这些服务仍按名分流。
-- **可验证**：四个版本由同一套源文件构建；离线版与在线版（同为极简或同为策略组）由回归测试逐一比对，分流结果一致。极简版与策略组版的服务覆盖范围不同，个别服务域名在两者中可能命中不同规则。
+- **精细分流**：中国区 iCloud、App Store 与 macOS 系统更新下载、Apple Pay、地图、世纪互联与 Azure 中国、Windows 更新、Steam 国内下载 CDN 直连；全球 Apple、Microsoft、Google、GitHub 与主流 AI 服务走代理。家用路由器后台、公共 Wi-Fi 认证页、STUN/游戏联机与组网默认免受 Fake-IP 干扰。
+- **DNS 防泄露**：境外域名默认经代理 DoH 解析，国内域名使用国内 DoH；劫持 53 端口，代理流量禁用 QUIC。例外：节点域名引导解析与国内 DoH 的备用使用明文 `223.5.5.5` / `119.29.29.29`，`.local` 与常见家用路由器后台交给系统 DNS。默认仅 IPv4（需双栈可叠加 `ipv6-enable` 模块）。
+- **数据清洗**：剔除上游混入国内列表的查 IP 站、海外独立版应用（如 CapCut、iQIYI 国际版、Lark 国际版、国际服游戏）、机场/VPS 站与海外 PT 站；规则冲突或上游异常截断在构建时直接报错拦截。
+- **两种形态**：离线版单文件内置全部规则；在线版内联银行支付、国内核心应用与主流境外服务（约 700 条），3.3 万条大表通过 `DOMAIN-SET` 低内存加载。即使首次启动或远程规则表完全加载失败，日常国内外主流服务仍 100% 按名分流。
+- **形式化验证**：四个版本完全同源构建；静态验证器对全量 10 万+ 域名探针在双 GeoIP 状态下逐一证明「离线版 ≡ 在线版」且「极简版与策略组版的直连/代理边界 100% 一致」。
 
 ## 版本
 
 | 版本 | 体积 | 说明 | 链接 |
 | --- | --- | --- | --- |
-| **在线版** · 推荐 | 18 KB | 内存占用最低，规则随仓库更新 | [Online](https://raw.githubusercontent.com/ailuckly/shadowrocket-cn-smart/main/dist/Shadowrocket-CN-Smart-Online.conf) |
-| 在线策略组版 | 28 KB | 另含 26 个策略组，可为 AI、流媒体等单独选节点 | [Group-Online](https://raw.githubusercontent.com/ailuckly/shadowrocket-cn-smart/main/dist/Shadowrocket-CN-Smart-Group-Online.conf) |
+| **在线版** · 推荐 | 35 KB | 内存占用最低，规则随仓库更新 | [Online](https://raw.githubusercontent.com/ailuckly/shadowrocket-cn-smart/main/dist/Shadowrocket-CN-Smart-Online.conf) |
+| 在线策略组版 | 46 KB | 另含 27 个策略组，可为 AI、GitHub、流媒体等单独选节点 | [Group-Online](https://raw.githubusercontent.com/ailuckly/shadowrocket-cn-smart/main/dist/Shadowrocket-CN-Smart-Group-Online.conf) |
 | 离线版 | 1.15 MB | 规则全部内置，无远程依赖 | [Offline](https://raw.githubusercontent.com/ailuckly/shadowrocket-cn-smart/main/dist/Shadowrocket-CN-Smart-Offline.conf) |
-| 离线策略组版 | 1.15 MB | 离线 + 26 个策略组 | [Group-Offline](https://raw.githubusercontent.com/ailuckly/shadowrocket-cn-smart/main/dist/Shadowrocket-CN-Smart-Group-Offline.conf) |
+| 离线策略组版 | 1.15 MB | 离线 + 27 个策略组 | [Group-Offline](https://raw.githubusercontent.com/ailuckly/shadowrocket-cn-smart/main/dist/Shadowrocket-CN-Smart-Group-Offline.conf) |
 
 <sub>文件名依次为 `Shadowrocket-CN-Smart-Online.conf`、`Shadowrocket-CN-Smart-Group-Online.conf`、`Shadowrocket-CN-Smart-Offline.conf`、`Shadowrocket-CN-Smart-Group-Offline.conf`。策略组版导入后，除哔哩哔哩默认直连外，其余分组都跟随首页节点。</sub>
 
@@ -76,14 +76,13 @@
    ```
 
    <sub>GitHub 不允许 README 中的 `shadowrocket://` 链接直接点击，所以需要点代码块右上角的复制按钮，再到 Safari 打开。</sub>
-2. 回到首页选择节点，将 **全局路由** 设为 **配置**。
-3. 在设置中开启 **禁用 STUN**，然后连接。
+2. 回到首页选择节点，将 **全局路由** 设为 **配置**，然后连接即可。
 
 > [!IMPORTANT]
 > 全局路由必须是 **配置**（配置模式），选「代理」或「直连」会让全部规则失效。
 
 > [!TIP]
-> 打开 **请求日志**，访问 `www.10086.cn` 应显示 `DIRECT`，访问 `www.google.com` 应显示 `PROXY`，即说明分流生效。完整图文步骤见 [导入指南](docs/README.md)。
+> 打开 **请求日志**，访问 `www.10086.cn` 应显示 `DIRECT`，访问 `www.google.com` 应显示 `PROXY`，即说明分流生效。完整图文步骤见 [导入指南](docs/README.md)。日常微信语音视频、游戏联机、Tailscale / 远程桌面直连请保持默认的 STUN 开启；仅在跨境多账号防浏览器 WebRTC 探测真实 IP 时，才需在设置中手动打开「禁用 STUN」。
 
 ## 分流顺序
 
@@ -115,12 +114,25 @@ flowchart LR
 
 | 模块 | 证书 | 用途 |
 | --- | :---: | --- |
-| [`adblock-dns`](https://raw.githubusercontent.com/ailuckly/shadowrocket-cn-smart/main/modules/adblock-dns.module) | — | 域名级拦截广告联盟、移动广告 SDK 与追踪域名 |
+| [`adblock-dns`](https://raw.githubusercontent.com/ailuckly/shadowrocket-cn-smart/main/modules/adblock-dns.module) | — | 域名级拦截广告联盟、移动开屏 SDK 与追踪域名（避开深链与返利跳转） |
 | [`adblock-mitm`](https://raw.githubusercontent.com/ailuckly/shadowrocket-cn-smart/main/modules/adblock-mitm.module) | 本机自签 | 改写 B站、知乎、微博的开屏广告接口，见[说明](docs/modules.md) |
-| [`block-httpdns`](https://raw.githubusercontent.com/ailuckly/shadowrocket-cn-smart/main/modules/block-httpdns.module) | — | 拦截常见 HttpDNS，让 App 回到标准 DNS |
+| [`block-httpdns`](https://raw.githubusercontent.com/ailuckly/shadowrocket-cn-smart/main/modules/block-httpdns.module) | — | 拦截常见第三方 HttpDNS（保留微信 MMTLS），强制遵循标准 DNS 分流 |
+| [`campus-academic-direct`](https://raw.githubusercontent.com/ailuckly/shadowrocket-cn-smart/main/modules/campus-academic-direct.module) | — | 高校校园网 / 研究所机构 IP 直连 IEEE、ScienceDirect、Springer、Nature 等文献库 |
+| [`ipv6-enable`](https://raw.githubusercontent.com/ailuckly/shadowrocket-cn-smart/main/modules/ipv6-enable.module) | — | 为 CERNET2 教育网、双栈网络与原生 IPv6 节点开启 IPv6 双栈支持 |
 | [`corporate-vpn-template`](https://raw.githubusercontent.com/ailuckly/shadowrocket-cn-smart/main/modules/corporate-vpn-template.module) | — | macOS 上与企业 VPN 共存，见[指南](docs/corporate-vpn.md) |
 
 ## 更新日志
+
+### v2.1.0 · 2026-12-15
+
+在线版在 App 中更新配置即可获得；离线版请从上表链接重新下载。
+
+- **四版本 100% 同源边界对齐**：极简版与策略组版现由同一套服务定义生成，消除两套列表手工维护的漂移；`scripts/verify_static.py` 对 10 万+ 域名探针完成形式化校验，确保四版本直连/代理边界完全一致。
+- **在线版冷启动国内金融与日常全覆盖**：内联主要国有及股份制银行、银联/微信/支付宝支付、三大运营商、主流互联网主域与 CDN、国产手机/车机生态、远程桌面（ToDesk/向日葵）及国产大模型，远程规则未就绪时绝不误走代理触发风控。
+- **细分服务与策略组升级**：新增 `GitHub` 独立策略组（Copilot 流量前置归入 `AI` 组）；`谷歌服务` 补充 `香港节点` 候选；`AI` / `Gemini` 补齐 2025–2026 主流模型与 AI IDE；`Telegram` 补齐官方 IPv6 网段与媒体 CDN；地区组补齐圣何塞、硅谷、首尔、大阪、高雄等常见机房命名。
+- **局域网、Fake-IP 与下载分流细节**：内置 `always-real-ip` 保护本地发现、Captive Portal、NTP、STUN/主机联机、Tailscale `*.ts.net` 与常见家用路由器管理域名（`router.asus.com`、`tplogin.cn`、`miwifi.com` 等交给网关 DNS 直连）；补充 macOS 系统更新与 Steam 国内白山云/边缘云下载 CDN 直连。
+- **上游脏数据深度清洗与防截断保护**：从国内表进一步剔除 `iq.com`、`larksuite.com`、`proximabeta.com` 等锁大陆 IP 的海外版应用及误混入的机场/海外高校/PT 域名；`sync_upstream.py` 增加 `min_entries` 与 20% 骤减熔断保护。
+- **新增两款可选模块**：`campus-academic-direct.module`（校园网直连商业学术数据库下载论文，同时保持 Google Scholar 与 AI 走代理）与 `ipv6-enable.module`（一键开启 IPv6 双栈）；`adblock-dns` 移除深链与淘宝客跳转误杀风险。
 
 ### 2026-12-12
 
@@ -166,8 +178,9 @@ flowchart LR
 ```sh
 python3 scripts/build.py                     # 由 config/ 与 data/ 生成 rules/ 与 dist/
 python3 scripts/build.py --check             # 校验生成文件是否最新
+python3 scripts/verify_static.py             # 全量静态语法、DNS 防死锁与 10 万+ 域名一致性验证
 python3 -m unittest discover -s tests        # 离线回归测试
-python3 scripts/sync_upstream.py             # 同步上游快照
+python3 scripts/sync_upstream.py             # 同步上游快照（含骤减熔断保护）
 python3 scripts/build.py --profile host-conf/profile.json   # 生成本机私有配置
 ```
 

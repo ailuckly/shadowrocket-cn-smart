@@ -1,0 +1,7 @@
+#!name=CN Smart 开启 IPv6 双栈 (可选)
+#!desc=为教育网 CERNET2、国内双栈宽带/5G 或具备原生 IPv6 出站能力的代理节点开启 IPv6 支持。若当前代理节点不支持 IPv6，请勿启用本模块以免境外 IPv6 请求失败或回退。
+#!author=shadowrocket-cn-smart
+
+[General]
+ipv6 = true
+prefer-ipv6 = false

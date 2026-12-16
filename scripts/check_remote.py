@@ -1,10 +1,9 @@
 #!/usr/bin/env python3
-"""Fetch every repository URL that the generated configs reference and compare it to the local file.
+"""Fetch every repository URL that the generated configs and docs reference and compare it to local files.
 
 The online editions load RULE-SET / DOMAIN-SET lists from raw.githubusercontent.com,
-while the offline tests expand those lists from local files. Run this after pushing
-to confirm the published copies exist and match (a missing list is a 404 that
-Shadowrocket skips silently).
+and README / HTML docs link directly to published dist/*.conf and modules/*.module raw URLs.
+Run this after pushing to confirm every published copy exists and matches byte-for-byte.
 
     python3 scripts/check_remote.py               # check against the configured branch
     python3 scripts/check_remote.py --ref my-branch   # check a pushed branch before merging
@@ -16,12 +15,14 @@ from __future__ import annotations
 import argparse
 import json
 from pathlib import Path
+import re
 import sys
 import urllib.error
 import urllib.request
 
 ROOT = Path(__file__).resolve().parents[1]
 SCANNED = "dist/*.conf"
+DOC_GLOBS = ("README.md", "README.en.md", "docs/*.md", "docs/index.html")
 REMOTE_RULE_KINDS = ("RULE-SET", "DOMAIN-SET")
 
 
@@ -36,21 +37,35 @@ def remote_rule_urls(root: Path) -> list[tuple[str, str]]:
     return found
 
 
+def doc_raw_urls(root: Path, repo: str) -> list[tuple[str, str]]:
+    """(doc path, URL) for every raw.githubusercontent.com/<repo>/... link in public docs."""
+    pattern = re.compile(
+        rf"https://raw\.githubusercontent\.com/{re.escape(repo)}/[A-Za-z0-9._/-]+"
+    )
+    found = []
+    for glob_pat in DOC_GLOBS:
+        for path in sorted(root.glob(glob_pat)):
+            text = path.read_text(encoding="utf-8")
+            for url in pattern.findall(text):
+                found.append((str(path.relative_to(root)), url.rstrip(").,`\"'")))
+    return found
+
+
 def referenced_paths(root: Path, repo: str, branch: str) -> tuple[list[str], list[str]]:
-    """Repo-relative paths the configs load from `branch`, and any URL pointing elsewhere."""
+    """Repo-relative paths the configs and docs load from `branch`, and any URL pointing elsewhere."""
     prefix = f"https://raw.githubusercontent.com/{repo}/{branch}/"
     paths, unexpected = set(), []
-    for conf, url in remote_rule_urls(root):
+    for source_label, url in remote_rule_urls(root) + doc_raw_urls(root, repo):
         if url.startswith(prefix) and len(url) > len(prefix):
             paths.add(url[len(prefix):])
         else:
-            unexpected.append(f"{conf}: {url}")
+            unexpected.append(f"{source_label}: {url}")
     return sorted(paths), unexpected
 
 
 def fetch(url: str) -> bytes | None:
     """Body of `url`, or None when the server answers 404."""
-    req = urllib.request.Request(url, headers={"User-Agent": "shadowrocket-cn-smart-check/1"})
+    req = urllib.request.Request(url, headers={"User-Agent": "shadowrocket-cn-smart-check/2"})
     try:
         with urllib.request.urlopen(req, timeout=30) as resp:
             return resp.read()
@@ -61,9 +76,12 @@ def fetch(url: str) -> bytes | None:
 
 
 def check(root: Path, repo: str, branch: str, ref: str, fetch=fetch) -> list[str]:
+    rule_urls = remote_rule_urls(root)
+    prefix = f"https://raw.githubusercontent.com/{repo}/{branch}/"
+    has_valid_ruleset = any(u.startswith(prefix) and len(u) > len(prefix) for _, u in rule_urls)
     paths, unexpected = referenced_paths(root, repo, branch)
     problems = [f"unexpected URL: {item}" for item in unexpected]
-    if not paths:
+    if not has_valid_ruleset:
         problems.append(f"no RULE-SET / DOMAIN-SET pointing at {repo}/{branch} found in {SCANNED}")
     for rel in paths:
         local = root / rel
@@ -90,7 +108,7 @@ def main() -> int:
     paths, _ = referenced_paths(ROOT, repo, branch)
     problems = check(ROOT, repo, branch, ref)
     if problems:
-        print(f"{len(problems)} problem(s) with the {len(paths)} remote lists at {ref}:", file=sys.stderr)
+        print(f"{len(problems)} problem(s) with the {len(paths)} remote files at {ref}:", file=sys.stderr)
         print("  " + "\n  ".join(problems), file=sys.stderr)
         return 1
     print(f"All {len(paths)} remote files at {ref} exist and match local copies.")

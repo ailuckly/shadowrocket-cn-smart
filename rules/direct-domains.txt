@@ -1,5 +1,5 @@
-# Shadowrocket CN Smart v2.0.0 | 2026-11-30 | 国内直连域名 DOMAIN-SET（已清洗境外脏数据与海外 PT）
-# 自动生成，请勿手工修改。共 5590 条。
+# Shadowrocket CN Smart v2.1.0 | 2026-12-15 | 国内直连域名 DOMAIN-SET（已清洗境外脏数据与海外独立版应用）
+# 自动生成，请勿手工修改。共 5625 条。
 .00cdn.com
 .0123456789.com
 .0379home.com
@@ -52,11 +52,13 @@
 .123u.com
 .126.com
 .126.link
+.126.net
 .127.com
 .127.net
 .139.com
 .13a.com
 .160.com
+.163.com
 .1637.com
 .163cn.tv
 .163industry.com
@@ -139,6 +141,7 @@
 .360.net
 .360aiyi.com
 .360buy.com
+.360buyimg.com
 .360buyinternational.com
 .360chou.com
 .360daikuan.com
@@ -358,6 +361,8 @@
 .95516.com
 .95516.net
 .9553.com
+.95533.com
+.95555.com
 .95588.com
 .95598pay.com
 .962.net
@@ -444,6 +449,7 @@
 .air-matters.com
 .air-matters.io
 .airchangan.com
+.airchina.com
 .airchinacargo.com
 .airguilin.com
 .airnut.com
@@ -474,12 +480,11 @@
 .alibabaplanet.com
 .alibabaued.com
 .alibabausercontent.com
+.alicdn.com
 .alicloudapi.com
 .alicloudccp.com
 .alidayu.com
 .alidns.com
-.aliexpress.com
-.aliexpress.ru
 .alifanyi.com
 .aligames.com
 .alihealth.hk
@@ -490,6 +495,7 @@
 .alimebot.com
 .alimei.com
 .alipan.com
+.alipay.com
 .alipay.hk
 .alipaydns.com
 .alipaylog.com
@@ -510,7 +516,9 @@
 .alixiaomi.com
 .aliyun-inc.com
 .aliyun-iot-share.com
+.aliyun.com
 .aliyuncdn.com
+.aliyuncs.com
 .aliyundrive.cloud
 .aliyundrive.com
 .aliyundrive.net
@@ -523,6 +531,7 @@
 .alookweb.com
 .aloys233.top
 .alphassl.com
+.amap.com
 .amapauto.com
 .amemv.com
 .amemv.net
@@ -632,6 +641,7 @@
 .baidu
 .baidu-cdn.com
 .baidu-cdn.net
+.baidu.com
 .baiduapp.com
 .baidubce.com
 .baidubcr.com
@@ -697,6 +707,7 @@
 .bdcloudapi.com
 .bdimg.com
 .bdmozon.com
+.bdstatic.com
 .bdtjrcv.com
 .bdurl.net
 .bdxiguaimg.com
@@ -745,6 +756,7 @@
 .biliapi.com
 .biliapi.net
 .bilibili.cc
+.bilibili.com
 .bilibili.net
 .bilibiligame.co
 .bilibiligame.net
@@ -840,6 +852,7 @@
 .bytedance.com
 .bytedance.net
 .bytedanceapi.com
+.bytedapm.com
 .bytedns.net
 .bytedns1.com
 .bytednsdoc.com
@@ -1213,7 +1226,6 @@
 .cloudshanghai.com
 .cloudshaoyang.com
 .cloudshenfuxingqu.com
-.cloudsigma.com
 .cloudsiping.com
 .cloudsite.vip
 .cloudsuqian.com
@@ -1253,6 +1265,7 @@
 .cmfchina.com
 .cmfu.com
 .cmpassport.com
+.cn
 .cn-east-2.myhuaweicloud.com
 .cn-east-3.myhuaweicloud.com
 .cn-north-1.myhuaweicloud.com
@@ -1307,7 +1320,6 @@
 .codeloop.top
 .coding.me
 .coding.net
-.codm.com
 .cofco.com
 .cofeed.com
 .coffee-iot.com
@@ -1339,7 +1351,6 @@
 .cowlevel.net
 .cowtransfer.com
 .coze-dns-01.com
-.coze.email
 .coze.site
 .cozeapp.net
 .cozebuild.com
@@ -1405,6 +1416,7 @@
 .ctrip.co.id
 .ctrip.co.kr
 .ctrip.co.th
+.ctrip.com
 .ctrip.com.hk
 .ctrip.my
 .ctrip.sg
@@ -1514,6 +1526,7 @@
 .deppon.com
 .develenv.com
 .devui.design
+.dewu.com
 .dfcfw.com
 .dfham.com
 .dfkhgj.com
@@ -1546,9 +1559,11 @@
 .dingdachuxing.com
 .dingdatech.com
 .dingding.xin
+.dingtalk.com
 .dingtalk.net
 .dingtalkapps.com
 .dingxiang-inc.com
+.dingxiangyuan.com
 .dinpay.com
 .diopic.net
 .discuz.net
@@ -1568,7 +1583,7 @@
 .djiops.com
 .djiservice.org
 .dl-vip.pcfaster.baidu.co.th
-.dler.cloud
+.dl.steam.clngaa.com
 .dlgslb.net
 .dlnel.com
 .dlnel.org
@@ -1609,6 +1624,7 @@
 .dongqiudi.com
 .dongting.com
 .dopa.com
+.dot.pub
 .dothantech.com
 .doticloud.com
 .douban.com
@@ -1623,6 +1639,7 @@
 .douguo.com
 .douguo.net
 .douxie.com
+.douyin.com
 .douyinact.com
 .douyinact.net
 .douyincdn.com
@@ -1738,6 +1755,7 @@
 .eckwai.com
 .ecloud-gdu.com
 .ecombdapi.com
+.ecovacs.com
 .ecukwai.com
 .edgemonix.top
 .edgesrv.com
@@ -1897,7 +1915,6 @@
 .fofa.info
 .fofa.so
 .fofuai.com
-.ford.com
 .foresightfund.com
 .forevernine.com
 .forface3d.com
@@ -2026,7 +2043,6 @@
 .gameabc.com
 .gamebonfire.com
 .gameitop.com
-.gameloop.com
 .gamemei.com
 .gamepp.com
 .gameres.com
@@ -2044,7 +2060,6 @@
 .gaokao.com
 .gaoshouyou.com
 .gaoxiaojob.com
-.garmin.com
 .gcloudcs.com
 .gcloudcstest.com
 .gcloudcstestonly.com
@@ -2244,6 +2259,7 @@
 .hdfimg.com
 .hdhome.org
 .hdlcdns.com
+.hdslb.com
 .hdslb.org
 .hdyxgame.com
 .healthjd.com
@@ -2315,7 +2331,6 @@
 .hjapi.com
 .hkgcloudcs.com
 .hkmanga.com
-.hkserversolution.com
 .hktheone.com
 .hlgdata.com
 .hlzqgs.com
@@ -2333,6 +2348,7 @@
 .hnxzctec.com
 .hnyuyuhui.com
 .hollycrm.com
+.home.arpa
 .homeinns.com
 .homekoo.com
 .hongbo100.com
@@ -2450,6 +2466,7 @@
 .hybiome.com
 .hydun.com
 .hypercachenode.com
+.hypergryph.com
 .hz.pre.tbusergw.taobao.net
 .hz.tbusergw.taobao.net
 .hzdtv.tv
@@ -2466,7 +2483,6 @@
 .ibobscs.com
 .iboxpay.com
 .ibuychem.com
-.ibytedapm.com
 .ica-alliance.org
 .icaidao.com
 .icbc-at.com
@@ -2613,12 +2629,12 @@
 .inkwai.com
 .insta360.com
 .instreet.com
+.internal
 .intltencentcos.com
 .intsig.com
 .intsig.net
 .iotronic.tech
 .ip-cdn.com
-.ip.la
 .ip138.com
 .ipanda.com
 .ipanda.net
@@ -2634,7 +2650,6 @@
 .ipshu.com
 .ipshudi.com
 .ipssh.net
-.iq.com
 .iqilu.com
 .iqiyi.com
 .iqiyipic.com
@@ -2726,6 +2741,7 @@
 .jd-ex.com
 .jd-ex.net
 .jd.co.th
+.jd.com
 .jd.hk
 .jd.id
 .jd.ru
@@ -2791,7 +2807,6 @@
 .jgtab.link
 .jhgtgb.com
 .jhscm.com
-.jhu.edu
 .jia.com
 .jiakaobaodian.com
 .jiameng.com
@@ -2802,6 +2817,7 @@
 .jianshu.com
 .jianshu.io
 .jianshuapi.com
+.jianying.com
 .jianyuweb.com
 .jianzhi8.com
 .jianzhimao.com
@@ -3023,8 +3039,6 @@
 .kkmh.com
 .kksmg.com
 .kkzj.com
-.kling-ai.com
-.klingai.com
 .klpbbs.com
 .kmeila.com
 .knewone.com
@@ -3112,6 +3126,7 @@
 .kunlunvi.com
 .kunlunwe.com
 .kuqin.com
+.kurogame.com
 .kuyin123.com
 .kuyinxiu.com
 .kuyinyun.com
@@ -3130,6 +3145,7 @@
 .laifeng.com
 .laiwang.com
 .laiyagushi.com
+.lan
 .lancdn.com
 .landian.news
 .landian.vip
@@ -3169,15 +3185,13 @@
 .laomaotao.net
 .laomaotao.org
 .lapin365.com
-.larksuite.com
-.larksuitecdn.com
+.larkoffice.com
 .larsonlimited.com
 .lascn.net
 .latepost.com
 .lawtimeimg.com
 .lawxp.com
 .lawyee.org
-.lazada.com
 .lazycat.cloud
 .lazyer.net
 .lbdj.com
@@ -3242,7 +3256,6 @@
 .liaoxuefeng.com
 .liba.com
 .libaclub.com
-.libguides.com
 .liblib.art
 .liblib.cloud
 .liblib.tv
@@ -3293,6 +3306,8 @@
 .llscdn.com
 .llsserver.com
 .lnlib.net
+.local
+.localhost
 .lofter.com
 .logiseasy.com
 .longhoo.net
@@ -3437,6 +3452,7 @@
 .meishij.net
 .meishitx.com
 .meitu.com
+.meituan.com
 .meituan.net
 .meitudata.com
 .meitustat.com
@@ -3450,8 +3466,6 @@
 .merach.com
 .meta.law
 .metalrevolution.com
-.metatrader4.com
-.metatrader5.com
 .metax-tech.com
 .mfcteda.com
 .mfk.com
@@ -3473,7 +3487,6 @@
 .miaozhen.com
 .micstatic.com
 .micun.com
-.midasbuy.com
 .midea.com
 .mideaepayuat.com
 .miercn.com
@@ -3595,8 +3608,6 @@
 .myhwcdn.com
 .myhwcloudlive.com
 .myhwclouds.com
-.myilibrary.com
-.myip.la
 .mykuaidi.com
 .myoppo.com
 .mypaas.com
@@ -3628,7 +3639,6 @@
 .natfrp.com
 .nattest-china.com
 .nbdeli.com
-.ncore.cc
 .nease.net
 .neihang.net
 .nellit.info
@@ -3657,7 +3667,6 @@
 .nextvid.net
 .nextworkshop.net
 .nffund.com
-.nfoservers.com
 .nfpeople.com
 .ngabbs.com
 .ngacn.cc
@@ -3816,6 +3825,7 @@
 .piaoliang.com
 .piedaochuan.top
 .pigai.org
+.pinduoduo.com
 .pinduoduo.net
 .pingan.com
 .pingan.com.hk
@@ -3838,6 +3848,7 @@
 .pn1waq.com
 .pniao.com
 .podcast.xyz
+.poizon.com
 .polyv.net
 .powerapp.io
 .poweremarket.com
@@ -3850,7 +3861,6 @@
 .pptv.com
 .prestodb-china.com
 .privateapi.xyz
-.proximabeta.com
 .przwt.com
 .psbc.com
 .pstatp.com
@@ -3987,6 +3997,7 @@
 .qnssl.com
 .qpmcn.com
 .qq.cn.com
+.qq.com
 .qq.design
 .qq.net
 .qq.wang
@@ -4025,8 +4036,6 @@
 .qweather.com
 .qweather.net
 .qweatherapi.com
-.qwen.ai
-.qwenlm.ai
 .qy.net
 .qyer.com
 .qyerstatic.com
@@ -4054,7 +4063,6 @@
 .renren.com
 .renrendoc.com
 .resset.com
-.rfchost.com
 .rj.m.taobao.co
 .rmbgame.net
 .rmwxgame.com
@@ -4301,7 +4309,6 @@
 .southchip.com
 .southcn.com
 .southmoney.com
-.sparenode.com
 .sparkletour.com
 .spcdntip.com
 .spcdntipbak.com
@@ -4324,6 +4331,9 @@
 .sslibrary.com
 .sspai.com
 .ssports.com
+.st.dl.bscstorage.net
+.st.dl.eccdnx.com
+.st.dl.pinyuncloud.com
 .stage1st.com
 .starbaby.cc
 .starbaby.com
@@ -4337,7 +4347,11 @@
 .stcn.com
 .stdaily.com
 .steam302.xyz
+.steamchina.com
+.steamcontent.com
 .steampp.net
+.steamserver.net
+.stepfun.com
 .stkfanli.com
 .sto-express.com
 .stockstar.com
@@ -4419,6 +4433,7 @@
 .tanx.com
 .tanxlog.istreamsche.com
 .tao123.com
+.taobao.com
 .taobao.org
 .taobaocdn.com
 .taobizhong.com
@@ -4595,6 +4610,7 @@
 .tkhealthcare.com
 .tlgslb.com
 .tlivecdn.com
+.tmall.com
 .tmall.hk
 .tmall.ru
 .tmalltv.com
@@ -4605,7 +4621,6 @@
 .tmtsmartlife.com
 .tmtsmartrun.com
 .tmwanba.com
-.tmzvps.com
 .tnettms.com
 .to8to.com
 .tobosu.com
@@ -4649,10 +4664,7 @@
 .tpyzq.com
 .tracup.com
 .trademessenger.com
-.trae.guru
 .travelsky.com
-.trip.com
-.tripcdn.com
 .tritoninfo.net
 .trjcn.com
 .trpcdn.com
@@ -4836,11 +4848,13 @@
 .vipmro.net
 .vipstatic.com
 .viviv.com
+.vivo.com
 .vmall.com
 .vmallres.com
 .vobao.com
 .vodtcbk.com
 .volceapplog.com
+.volcengine.com
 .volces.com
 .volcvod.com
 .vpgame.com
@@ -4897,6 +4911,7 @@
 .wegame.com
 .wegamedeveloper.com
 .wegameplus.com
+.weibo.com
 .weibocdn.com
 .weicaifu.com
 .weico.cc
@@ -4907,6 +4922,7 @@
 .weimobdc.com
 .weiphone.com
 .weiphone.net
+.weixin.com
 .weixinbridge.com
 .weixing.com
 .weiyangx.com
@@ -4943,6 +4959,7 @@
 .windfonts.com
 .windows10zj.com
 .windows7en.com
+.windowsupdate.com
 .windowszj.com
 .winegame.net
 .winos.me
@@ -5048,6 +5065,7 @@
 .xhlsgs.com
 .xhmedia.com
 .xhostfire.com
+.xhscdn.com
 .xhscdn.net
 .xhsd.com
 .xhsdzd.com
@@ -5067,6 +5085,7 @@
 .xiaodutv.com
 .xiaoe-tech.com
 .xiaogouh5.com
+.xiaohongshu.com
 .xiaohuanxiong.com
 .xiaojukeji.com
 .xiaoka.tv
@@ -5081,6 +5100,7 @@
 .xiaomi.com
 .xiaomi.net
 .xiaomicp.com
+.xiaomiev.com
 .xiaomimimo.com
 .xiaomingtaiji.com
 .xiaomiyoupin.com
@@ -5144,6 +5164,7 @@
 .xoyo.com
 .xoyocdn.com
 .xpccdn.com
+.xpeng.com
 .xpgod.com
 .xqfunds.com
 .xqymuy.com
@@ -5180,6 +5201,7 @@
 .xyzcdn.net
 .xyzfm.link
 .xyzfm.space
+.xz.pphimalayanrt.com
 .xzking.com
 .xzw.com
 .yach.me
@@ -5398,7 +5420,6 @@
 .yzyxgame.com
 .z-bank.com
 .z-tek.com
-.z.ai
 .z28j.com
 .z6e.com
 .zaifan.com
@@ -5468,8 +5489,10 @@
 .zhifang.com
 .zhiguf.com
 .zhihang100.com
+.zhihu.com
 .zhihuishu.com
 .zhijidoc.com
+.zhimg.com
 .zhipin.com
 .zhipucn.com
 .zhisheng.com
@@ -5582,11 +5605,23 @@
 .zzzcaculator.top
 .zzzmap.com
 api.blipsandchitz.me
+asusrouter.com
+aterm.me
 cdn.angruo.com
+console.gl-inet.com
 ctdsb.clouddiffuse.xyz
 end-api.shallow.ink
 end.shallow.ink
+hiwifi.com
+peiluyou.com
+pi.hole
+routerlogin.com
+routerlogin.net
 sms.imagetasks.com
+tendawifi.com
 time.izatcloud.net
-weixin.com
+www.asusrouter.com
+www.routerlogin.com
+www.routerlogin.net
+www.tendawifi.com
 www.yxssp.com

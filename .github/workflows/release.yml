@@ -22,9 +22,10 @@ jobs:
             exit 1
           fi
 
-      - name: Verify build and tests
+      - name: Verify build, static invariants and tests
         run: |
           python3 scripts/build.py --check
+          python3 scripts/verify_static.py
           python3 -m unittest discover -s tests -p 'test_*.py' -v
 
       - name: Prepare release assets
